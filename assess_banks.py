@@ -59,11 +59,13 @@ def solve(row,ask):
             done=True
     if not done or not route:
         raise RuntimeError('未收到完整回答，暂停并保留已完成记录。')
-    predicted=evaluate.choice(reply)
+    parsed=evaluate.parse_reply(reply)
+    predicted=parsed.pop('prediction')
     answer=''.join(sorted(row['answer']))
     return dict(id=row['id'],expected=answer,prediction=predicted,correct=predicted==answer,
                 kind='多选' if row['query'].startswith('【多选】') else '单选',
                 query_hash=sha(row['query']),route=route,sources=refs,reply=reply,
+                answer_parser_version=evaluate.ANSWER_PARSER_VERSION,**parsed,
                 sec=round(time.monotonic()-start,3),**stats)
 
 def read(tag,suite):
