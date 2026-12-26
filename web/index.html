@@ -62,7 +62,8 @@ textarea::placeholder{color:#748496}
 #answer strong{color:#075648}
 #answer pre{margin:10px 0;padding:14px;background:#edf3f5;border-radius:8px;overflow-x:auto;max-width:100%;font:14px/1.7 var(--mono);tab-size:4}
 #answer code{font:0.91em var(--mono);background:#edf3f5;border-radius:4px;padding:2px 4px}
-#error,#caution,#changed{background:#fff5e8;color:var(--warning);padding:10px 13px;border-radius:8px;font-size:14px;margin:12px 0}
+#error,#caution,#changed,#revision{background:#fff5e8;color:var(--warning);padding:10px 13px;border-radius:8px;font-size:14px;margin:12px 0}
+#revision{border-left:3px solid #c3722f;font-weight:600}
 #jump{display:inline-block;margin-top:8px;font-size:14px}
 #library{padding-top:9px}
 .stat{border-bottom:1px solid var(--line);padding:16px 0;font-size:15px}
@@ -171,6 +172,7 @@ textarea::placeholder{color:#748496}
    <div id="changed" hidden>当前输入或模式已更改，以下仍为上次提交的结果。</div>
    <div role="status" id="state"></div>
    <div role="alert" id="error" hidden></div>
+   <div role="alert" id="revision" hidden></div>
    <div id="answer"></div>
    <p class="note" id="advice" hidden></p>
    <a id="jump" href="#evidence" hidden>查看依据 ↓</a>
@@ -398,6 +400,22 @@ function progress(text) {
   const label = route.replace('原卷匹配','本机题库匹配').replace('课件','课程');
   $('state').textContent = [modes[mode][0], label, text].filter(Boolean).join(' · ');
 }
+// 只检查模型明确标出的独立答案行，保留全部原文，不代替用户做判断。
+function replyNotice(text) {
+  const seen = [];
+  for (const line of text.normalize('NFKC').split(/\r?\n/)) {
+    const value = line.replace(/[*#\x60\[\]]/g,'').trim();
+    const match = value.match(/^(?:最终|正确|参考)?答案(?:为|是)?\s*:\s*(无法确定|[A-E](?:[、,\/ \t和及]*[A-E])*)[。.]?$/i);
+    if (!match) continue;
+    const letters = match[1].toUpperCase().match(/[A-E]/g);
+    const current = letters ? [...new Set(letters)].sort().join('') : '无法确定';
+    if (current!==seen.at(-1)) seen.push(current);
+  }
+  const warnings=[];
+  if (seen.length>1) warnings.push('模型更改了答案（'+seen.join(' → ')+'）。请核对题面和推导。');
+  if (text.includes('已达到输出上限')) warnings.push('回复被截断，选项或解释可能不完整。');
+  return warnings.join(' ');
+}
 function resetResults() {
   route = answer = '';
   $('printed').textContent = '';
@@ -405,6 +423,7 @@ function resetResults() {
   $('response').hidden = true;
   $('copy').textContent = '复制答案';
   message('error', '');
+  message('revision', '');
   message('advice', '');
   showSources([]);
 }
@@ -439,7 +458,7 @@ async function ask(event) {
           if (route==='本机公式核对') message('advice','以上结果由程序计算。请先核对题设条件、单位和输入参数。');
         }
         showSources(entry.items);
-        progress(mode === 'search' ? '正在整理结果…' : '正在作答…');
+        progress(mode === 'search' ? '正在整理结果…' : route.startsWith('课件') ? '模型作答中，请等回复完成…' : '正在作答…');
         break;
       case 'delta':
         answer += entry.text;
@@ -449,6 +468,7 @@ async function ask(event) {
         throw new Error(entry.text || '服务返回错误，请重试。');
       case 'done':
         done = true;
+        if (mode !== 'search' && route.startsWith('课件')) message('revision',replyNotice(answer));
         if (mode !== 'search' && route.startsWith('课件')) statusCheck();
         progress(items.length ? '找到 ' + items.length + ' 条资料' : '未找到相关资料');
         if (!answer.trim() && !items.length) message('error', '请检查题干，或换用更具体的关键词。');
