@@ -1,6 +1,8 @@
-"""用户主动对照当前题文。仅读真题文字，不把相似度作为答题依据。"""
+"""用户主动对照当前题文。仅读题目文字，不把相似度作为答题依据。"""
+from contextlib import closing
 from difflib import SequenceMatcher
 import re
+import question_bank
 from paper_ocr import NARROW
 
 KIND = re.compile(r"^\s*(?:【|\[|\()?(单选|多选)(?:题)?(?:】|\]|\))?\s*[:.]?\s*")
@@ -37,6 +39,19 @@ def _changes(left,right,match):
     return diffs
 
 
+def _questions(db):
+    # 直接读取题面表，避免连接答案视图。练习卷和答卷不参与对照。
+    for row in db.execute("SELECT id,paper,number,kind,question,context FROM exam_questions ORDER BY line"):
+        yield dict(row,name=f"{row['paper']} 第{row['number']}题")
+    if not question_bank.FILE.is_file():
+        return
+    with closing(question_bank.database()) as bank:
+        for key,vendor,query in bank.execute('SELECT id,vendor,query FROM prompts ORDER BY id'):
+            tag=KIND.match(query.translate(NARROW))
+            yield dict(id=key,name=f'{vendor} 扩展题 · {key}',kind=tag[1] if tag else '',
+                       question=query[tag.end():] if tag else query,context='')
+
+
 def check(db,text):
     query,_,kind=_compact(text)
     if len(query)<16:
@@ -45,7 +60,7 @@ def check(db,text):
         return dict(message="当前文字较长，请先框选一道题。")
     grams=_grams(query)
     candidates={}
-    for row in db.execute("SELECT id,paper,number,kind,question,context FROM exam_items ORDER BY line"):
+    for row in _questions(db):
         for with_context in ((False,True) if row['context'] else (False,)):
             raw=(row['context']+'\n' if with_context else '')+row['question']
             key,_,_=_compact(raw)
@@ -72,12 +87,12 @@ def check(db,text):
                 continue
         best.append((ratio,c,match))
     if not best:
-        return dict(message="没有找到足够相似的真题。请按纸面核对，保留当前题设。")
+        return dict(message="本机题库中没有足够相似的题。请按纸面核对，保留当前题设。")
     best.sort(key=lambda row:row[0],reverse=True)
     _,candidate,match=best[0]
     diffs=_changes(text,candidate["raw"],match)
     refs=candidate["refs"]
-    return dict(refs=[dict(id=r['id'],name=f"{r['paper']} 第{r['number']}题") for r in refs],
+    return dict(refs=[dict(id=r['id'],name=r['name']) for r in refs],
                 kind_changed=bool(kind and any(r['kind'] and r['kind']!=kind for r in refs)),
                 multiple=len(best)>1 and best[0][0]-best[1][0]<.025,
                 missing_context=not candidate['shared'] and any(r['context'] for r in refs),

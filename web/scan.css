@@ -47,6 +47,7 @@
 #comparison div p+p mark{background:#c8e8de}
 #comparison .risk{color:var(--warning)}
 #comparison button{font-size:13px}
+#comparison a{display:inline-block;font-size:13px;margin-left:10px;white-space:nowrap}
 #scanReplace{min-height:36px;padding:6px 13px}
 #scanResult details{border-top:1px solid var(--line);padding-top:9px;margin-top:9px}
 #scanResult summary{color:var(--green);cursor:pointer}

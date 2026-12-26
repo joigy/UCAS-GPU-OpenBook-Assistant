@@ -395,7 +395,8 @@ function renderAnswer() {
   $('answer').replaceChildren(fragment);
 }
 function progress(text) {
-  $('state').textContent = [modes[mode][0], route, text].filter(Boolean).join(' · ');
+  const label = route.replace('原卷匹配','本机题库匹配').replace('课件','课程');
+  $('state').textContent = [modes[mode][0], label, text].filter(Boolean).join(' · ');
 }
 function resetResults() {
   route = answer = '';
@@ -432,7 +433,7 @@ async function ask(event) {
     const entry = JSON.parse(line);
     switch (entry.type) {
       case 'sources':
-        route = entry.route.replace('原卷匹配','本机题库匹配').replace('课件','课程');
+        route = entry.route;
         if (mode!=='search') {
           if (route.startsWith('课件')) message('advice','模型推断可能漏选或算错，建议对照资料原页。计算题可用顶部「计算核对」复算。');
           if (route==='本机公式核对') message('advice','以上结果由程序计算。请先核对题设条件、单位和输入参数。');

@@ -237,8 +237,15 @@
       panel.replaceChildren();
       const label = data.refs[0].name+(data.refs.length>1?' 等 '+data.refs.length+' 道题':'');
       node('b',panel,label);
-      node('p',panel,data.count?'题文有 '+data.count+' 处差异。可能是变题，请以纸面为准。':'题文一致，已忽略空白和全半角差异。');
-      if (data.kind_changed) node('p',panel,'单选或多选标注与旧题不同。','risk');
+      const key = data.refs[0].id;
+      if (/^(?:NV|CA|TR)\d{2}$/.test(key)) {
+        const link = node('a',panel,'查看题库原题 ↗');
+        link.href = '/bank#'+key;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+      node('p',panel,data.count?'题文有 '+data.count+' 处差异。可能是变题，请以纸面为准。':'题文一致，已忽略空白和全半角差异。仍需核对题型、单位和代码空格。');
+      if (data.kind_changed) node('p',panel,'单选或多选标注与题库不同。','risk');
       if (data.multiple) node('p',panel,'多道相似题中只列出最接近的一道。','risk');
       if (data.missing_context) node('p',panel,'此题有共用材料，请确认已拍全。','risk');
       for (const diff of data.differences) {
@@ -251,7 +258,7 @@
           line.append(diff.after);
         };
         show('输入',diff.seen);
-        show('旧题',diff.historical);
+        show('题库',diff.historical);
         const jump = node('button',group,'在题框定位');
         jump.type='button';
         jump.onclick = () => {

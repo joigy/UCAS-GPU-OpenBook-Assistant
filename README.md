@@ -71,6 +71,8 @@ Apple M4、16 GB 统一内存是开发测试环境。Ollama 的 GPU 百分比表
 
 macOS 需要 Xcode 命令行工具。第一次识别在本地用 clang 编译 [Vision 识别程序](ocr/scan.m)。可以拍照、拖放、粘贴或选取图片。框选一道题，检查小数点、单位、否定词、运算符、字母和代码，再点击提交。图片通过回环接口在内存中处理，不自动作答。其他平台可直接粘贴文本。
 
+在「题库优先」模式识别后，点击「对照相似题目」可比较导入题和 120 道扩展题。黄色标出输入，绿色标出题库文字，点「在题框定位」可手动核对。若纸面是 FP32 而题库是 FP16，请保留纸面参数。对照只读题面，不会改动输入或提交回答。四套练习均不参与对照。Vision 请求短暂中断时，程序会在原有时间预算内重试一次。
+
 ## 测试
 
 ```sh
@@ -79,9 +81,10 @@ python3.12 -B -m unittest discover -s tests -p 'check_*.py'
 python3.12 -B tests/verify_isolation.py
 python3.12 -B tests/check_parameters.py --fresh
 node tests/calculator.cjs
+node tests/routes.cjs
 ```
 
-最后一条需要 Node.js。可选的图片预览测试需要 macOS、命令行工具和 Pillow。隔离测试 `verify_isolation.py` 在读入评测题文后，禁止助手访问历年题表和扩展题库，逐题检查全文检索、公式及送往模型的提示。它使用模拟生成器，不会测得模型准确率。
+最后两条需要 Node.js，分别检查公式计算器和流式回答的提示与状态。可选的图片预览测试需要 macOS、命令行工具和 Pillow。隔离测试 `verify_isolation.py` 在读入评测题文后，禁止助手访问历年题表和扩展题库，逐题检查全文检索、公式及送往模型的提示。它使用模拟生成器，不会测得模型准确率。
 
 扩展库共有 81 道单选、39 道多选。题号 NV10 的二维数组坐标按（行，列）判定。第四套练习中 NVIDIA 和 CANN 各 16 道，合计 20 道单选、12 道多选。第四卷单独存放在 [tests/validation.json](tests/validation.json)，技术资料的标识与题目链接只在核对答案后展示。运行模型评测前请完成本机模型和向量准备。
 

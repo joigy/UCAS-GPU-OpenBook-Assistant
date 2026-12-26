@@ -4,7 +4,7 @@ from difflib import SequenceMatcher
 from collections import Counter
 from tempfile import TemporaryDirectory
 from threading import BoundedSemaphore
-from time import monotonic
+from time import monotonic, sleep
 import json
 import math
 import os
@@ -63,7 +63,17 @@ def _native(data, mode):
     if not _valid_header(data):
         raise ScanError("无法读取图片，请改用 JPEG、PNG、HEIC 或 WebP。", 415)
     try:
-        proc = subprocess.run([_executable(), mode], input=data, capture_output=True, timeout=50)
+        command = [_executable(), mode]
+        deadline = monotonic() + 50
+        proc = subprocess.run(command, input=data, capture_output=True, timeout=50)
+        # scan.m 返回 4 代表系统 Vision 请求未完成。短暂中断只重试一次，
+        # 沿用同一份内存图片与原来的时间预算。无效图片和预览不重试。
+        interrupted = proc.returncode in (4, -9) or (proc.returncode == 0 and not proc.stdout)
+        if mode != 'preview' and interrupted and deadline - monotonic() > 2:
+            sleep(.35)
+            remaining = deadline - monotonic()
+            if remaining > 0:
+                proc = subprocess.run(command, input=data, capture_output=True, timeout=remaining)
     except subprocess.TimeoutExpired:
         raise ScanError("本机识别超时，请裁小题目范围后重试。", 504) from None
     except OSError:
@@ -71,7 +81,7 @@ def _native(data, mode):
     if proc.returncode == 2:
         raise ScanError("图片无效、损坏或尺寸超限。请截取题目后再试。")
     if proc.returncode or not proc.stdout:
-        raise ScanError("macOS 识别服务暂不可用。请用启动脚本重新打开助手，或手动输入。", 503)
+        raise ScanError("macOS 识别服务暂不可用。请稍后点「重新识别」，或裁小题目后重试。", 503)
     return proc.stdout
 
 

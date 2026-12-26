@@ -128,6 +128,28 @@ class PaperText(unittest.TestCase):
         with self.assertRaises(ocr.ScanError):
             ocr.observe(ocr.PNG, "en,custom")
 
+    def test_short_vision_interruption(self):
+        fail=subprocess.CompletedProcess([],4,b'',b'Vision error 9')
+        success=subprocess.CompletedProcess([],0,b'{"zh":[],"en":[]}',b'')
+        with patch("paper_ocr._executable",return_value=ocr.BINARY),patch("subprocess.run",side_effect=[fail,success]) as call:
+            self.assertEqual(ocr.observe(ocr.PNG),dict(zh=[],en=[]))
+            self.assertEqual(call.call_count,2)
+            self.assertEqual(call.call_args_list[0].kwargs['input'],call.call_args_list[1].kwargs['input'])
+            self.assertLess(call.call_args_list[1].kwargs['timeout'],50)
+        with patch("paper_ocr._executable",return_value=ocr.BINARY),patch("subprocess.run",return_value=fail) as call:
+            with self.assertRaises(ocr.ScanError) as error:
+                ocr.observe(ocr.PNG)
+            self.assertEqual(error.exception.status,503)
+            self.assertEqual(call.call_count,2)
+
+    def test_invalid_image_not_retried(self):
+        failed=subprocess.CompletedProcess([],2,b'',b'')
+        with patch("paper_ocr._executable",return_value=ocr.BINARY),patch("subprocess.run",return_value=failed) as call:
+            with self.assertRaises(ocr.ScanError) as error:
+                ocr.observe(ocr.PNG)
+            self.assertEqual(error.exception.status,422)
+            self.assertEqual(call.call_count,1)
+
     def test_timeout_and_failure(self):
         for output,code in [(subprocess.TimeoutExpired('test',1),504),(PermissionError(),503)]:
             with patch("paper_ocr._executable",return_value=ocr.BINARY),patch("subprocess.run",side_effect=output),self.assertRaises(ocr.ScanError) as raised:
