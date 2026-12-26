@@ -237,7 +237,7 @@ textarea::placeholder{color:#748496}
    <div class="row spread stat"><span>导入题库</span><b><span id="questions">—</span> <small>道</small></b></div>
    <div class="row spread stat"><span>课程资料</span><b><span id="pages">—</span> <small>页</small></b></div>
    <div class="row spread stat"><a href="/bank" target="_blank" rel="noopener">NVIDIA / CANN 选择题 ↗</a><b><span id="extension">—</span> <small>道</small></b></div>
-   <div class="row spread stat"><a href="/practice" target="_blank" rel="noopener">自编题练习 ↗</a><b>72 <small>道</small></b></div>
+   <div class="row spread stat"><a href="/practice" target="_blank" rel="noopener">自编题练习 ↗</a><b>104 <small>道</small></b></div>
    <p class="note" id="notice">查询后可展开原文，对照资料原文核实答案。标为「需辨析」的题目请特别核对选项和答案依据。</p>
   </div>
   <div id="filters" class="row" role="group" aria-label="按来源筛选" hidden>
@@ -434,7 +434,7 @@ async function ask(event) {
       case 'sources':
         route = entry.route.replace('原卷匹配','本机题库匹配').replace('课件','课程');
         if (mode!=='search') {
-          if (route.startsWith('课程')) message('advice','模型推断可能漏选或算错，建议对照资料原页。计算题可用顶部「计算核对」复算。');
+          if (route.startsWith('课件')) message('advice','模型推断可能漏选或算错，建议对照资料原页。计算题可用顶部「计算核对」复算。');
           if (route==='本机公式核对') message('advice','以上结果由程序计算。请先核对题设条件、单位和输入参数。');
         }
         showSources(entry.items);
@@ -448,7 +448,7 @@ async function ask(event) {
         throw new Error(entry.text || '服务返回错误，请重试。');
       case 'done':
         done = true;
-        if (mode !== 'search' && route.startsWith('课程')) statusCheck();
+        if (mode !== 'search' && route.startsWith('课件')) statusCheck();
         progress(items.length ? '找到 ' + items.length + ' 条资料' : '未找到相关资料');
         if (!answer.trim() && !items.length) message('error', '请检查题干，或换用更具体的关键词。');
         break;

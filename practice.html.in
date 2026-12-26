@@ -13,6 +13,7 @@ header,nav,.row{display:flex;justify-content:space-between;align-items:center;ga
 header{margin-bottom:18px}
 h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:16px}
 small,.muted{color:#536776;font-size:14px}
+a{color:#006d5c;text-underline-offset:3px}#credit{display:block;margin-top:18px}#credit[hidden]{display:none}
 button,select{background:white;color:#006d5c;cursor:pointer;border:1px solid #cbdadf;padding:8px 12px;border-radius:8px;font:inherit;font-size:15px}
 button:disabled{opacity:.55;cursor:default}
 button:not(:disabled):hover{border-color:#006d5c}
@@ -49,7 +50,7 @@ aside .primary{width:100%;margin-top:16px}
 <main>
 <header>
  <h1>GPU 架构与编程 <small>· 自编题练习</small></h1>
- <select id="paper" aria-label="选择试卷"><option value="0">练习一 · 32 题</option><option value="1">练习二 · 20 题</option><option value="2">练习三 · 20 题</option></select>
+ <select id="paper" aria-label="选择试卷"><option value="0">练习一 · 32 题</option><option value="1">练习二 · 20 题</option><option value="2">练习三 · 20 题</option><option value="3">练习四 · NVIDIA / CANN · 32 题</option></select>
 </header>
 <div class="content">
  <section>
@@ -73,6 +74,7 @@ aside .primary{width:100%;margin-top:16px}
   <button id="finish" class="primary">交卷并查看得分</button>
  </aside>
 </div>
+<small id="credit" hidden>第四卷依据 <a href="https://github.com/NVIDIA/accelerated-computing-hub/tree/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp" target="_blank" rel="noopener noreferrer">NVIDIA 与贡献者的 CUDA C++ 教程</a> 和 Ascend 公开技术资料另拟。NVIDIA 改编文字按 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 共享。原始资料链接需联网，练习可离线完成。</small>
 </main>
 <script type="application/json" id="data">__PRACTICE_DATA__</script>
 <script>
@@ -93,7 +95,9 @@ function render() {
   const multi = q.answer.length > 1, locked = s.locked[i];
   const [stem,...opts] = q.query.split(/\r?\n(?=[A-D][.．、)])/);
   const correct = j => s.picks[j] === [...rows[j].answer].sort().join('');
-  $('number').textContent = '第 '+(i+1)+' / '+rows.length+' 题 · '+(multi?'多选':'单选');
+  $('number').textContent = q.id+' · 第 '+(i+1)+' / '+rows.length+' 题 · '+(multi?'多选':'单选');
+  $('credit').hidden=!q.note;
+  try{history.replaceState(null,'','#'+q.id);}catch{/* 部分浏览器的本地文件不支持改写 URL */}
   $('stem').textContent = stem.trimEnd();
   $('copy').textContent = '复制完整题文';
   $('fallback').hidden = true;
@@ -139,7 +143,12 @@ function render() {
   if (locked) {
     $('verdict').textContent = (correct(i)?'正确':s.picks[i]?'错误':'未作答')+' · 你的选择 '+(s.picks[i]||'无')+' · 参考答案 '+q.answer;
     $('explanation').textContent = q.explanation;
-    $('pages').textContent = '汇总讲义第 '+q.pages.join('、')+' 页';
+    if(q.note){
+      $('pages').replaceChildren();
+      const ref=add($('pages'),'a',q.vendor+' · 技术资料 '+q.note+' ↗');
+      ref.href=(location.protocol==='file:'?'扩展题库.html':'/bank')+'#'+q.note;
+      ref.target='_blank';ref.rel='noopener noreferrer';
+    }else $('pages').textContent = '汇总讲义第 '+q.pages.join('、')+' 页';
   }
   $('finish').hidden = s.done;
   $('score').hidden = !s.done;
@@ -184,8 +193,16 @@ $('copy').onclick = async () => {
     $('copy').textContent = '请手动复制';
   }
 };
-$('paper').value='0';
-render();
+function route(){
+  const id=location.hash.slice(1).toUpperCase();
+  const found=papers.findIndex(rows=>rows.some(q=>q.id===id));
+  paper=found<0?0:found;
+  $('paper').value=String(paper);
+  states[paper].index=Math.max(0,papers[paper].findIndex(q=>q.id===id));
+  render();
+}
+window.addEventListener('hashchange',route);
+route();
 </script>
 </body>
 </html>

@@ -30,6 +30,10 @@ const errors=[],out=process.argv[3];
       for (const width of [375,1280]) {
         await page.setViewportSize({width,height:900});
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' width '+width);
+        if(await el('#wrong').isVisible()){
+          const box=await el('#wrong').boundingBox(),label=await el('#wrongLabel').boundingBox();
+          assert(box.width<=24 && label.width<125 && label.height<=44,'错题筛选框与标签应紧邻并保持单行');
+        }
         if(out)await page.screenshot({path:path.join(out,name+'-'+width+'.png')});
       }
     }
@@ -40,6 +44,14 @@ const errors=[],out=process.argv[3];
     assert.equal(await el('#detail').innerText(),'');
     assert.equal(await el('#transfer').isVisible(),!offline);
     await layout('bank');
+    assert(!await el('#coordinates').isVisible());
+    await page.goto(url+'#NV10');
+    await el('#coordinates').waitFor();
+    assert.match(await el('#coordinates').innerText(),/行，列/);
+    await layout('bank-coordinates');
+    await page.goto(url+'#NV01');
+    await el('#code:has-text("NV01")').waitFor();
+    assert(!await el('#coordinates').isVisible());
     const first=rows[0],wrong='ABCD'.split('').find(c=>!first.answer.includes(c));
     await page.click('#opts input[value='+wrong+']');
     await page.click('#check');
@@ -101,6 +113,35 @@ const errors=[],out=process.argv[3];
       assert.equal(await el('#answer').textContent(),'');
       assert(await page.isVisible('a[href$="#K22"]'));
       await layout('bank-search');
+      await page.click('#clear');
+      await page.check('input[value=study]');
+      await page.fill('#query','【单选】输入 [1,3,5,7] 的总体方差是多少？\nA. 3\nB. 4\nC. 5\nD. 6');
+      await page.click('#submit');
+      await el('#state:not(.busy)').waitFor({timeout:45000});
+      assert.match(await el('#state').innerText(),/本机公式核对/);
+      assert.match(await el('#answer').innerText(),/^答案：C/);
+      assert.equal(await el('.source.exam').count(),0);
+      await layout('bank-formula');
+      await page.goto(base.origin+'/practice#V01');
+      assert.equal(await el('#paper').inputValue(),'3');
+      assert.equal(await el('#map button').count(),32);
+      assert.match(await el('#number').innerText(),/V01/);
+      assert(!await el('#detail').isVisible());
+      await page.click('#choices input[value=D]');
+      await page.click('#reveal');
+      assert.match(await el('#verdict').innerText(),/^正确/);
+      assert.equal(await el('#pages a').getAttribute('href'),'/bank#K20');
+      await layout('bank-practice');
+      await page.goto(base.origin+'/practice#V02');
+      await el('#number:has-text("V02")').waitFor();
+      assert.equal(await el('#choices input[type=checkbox]').count(),4);
+      await page.click('#choices input[value=B]');
+      await page.click('#reveal');
+      assert.match(await el('#verdict').innerText(),/^错误/);
+      await page.selectOption('#paper','0');
+      assert(!await el('#credit').isVisible());
+      await page.selectOption('#paper','3');
+      assert.match(await el('#verdict').innerText(),/^错误/);
     }
     assert.deepEqual(errors,[]);
     console.log('PASS',offline?'offline':'localhost',rows.length,'道选择题，单选、多选、错题、资料、搜索、题号定位与 375/1280 px 布局，无外部请求');

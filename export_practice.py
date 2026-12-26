@@ -1,6 +1,7 @@
-"""把三套自编题导出为独立练习页。只读取本地 JSON 和模板。"""
+"""将课程自编题和独立验证卷导出为离线练习页。"""
 import json
 import re
+import question_bank
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -23,8 +24,22 @@ def read_paper(name, total):
     return items
 
 
+def validation():
+    items=json.loads((ROOT/'tests'/'validation.json').read_text(encoding='utf-8'))
+    notes={r['id']:r for r in question_bank.load('reference')}
+    if len(items)!=32:raise ValueError('独立练习卷应含 32 道题')
+    for i,item in enumerate(items,1):
+        note=notes[item['note']]
+        a=item['answer']
+        q=question_bank.parts(item['query'])
+        if (item['id']!=f'V{i:02}' or note['vendor']!=item['vendor'] or item['sources']!=note['sources']
+            or not q or q[0]!=('多选' if len(a)>1 else '单选') or not item['explanation']
+            or not a or a!=''.join(sorted(set(a))) or not set(a)<=set('ABCD')):
+            raise ValueError(f'验证卷第 {i} 题有误')
+    return items
+
 def export():
-    papers = [read_paper('unseen', 32), read_paper('holdout', 20), read_paper('generalization',20)]
+    papers = [read_paper('unseen', 32), read_paper('holdout', 20), read_paper('generalization',20),validation()]
     html = (ROOT / 'practice.html.in').read_text(encoding='utf-8')
     if html.count(TOKEN) != 1:
         raise ValueError('模板数据占位符异常')

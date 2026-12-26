@@ -13,7 +13,7 @@ import evaluate
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT/'reports'/'banks'
-SECTIONS = ('course','practice','nvidia','cann','transfer')
+SECTIONS = ('course','practice','nvidia','cann','transfer','validation')
 
 def sha(s):
     return hashlib.sha256(s.encode()).hexdigest()
@@ -30,6 +30,8 @@ def cases(name):
     if name == 'practice':
         return [row for f in ('unseen','holdout','generalization')
                 for row in json.loads((ROOT/'tests'/(f+'.json')).read_text())]
+    if name=='validation':
+        return json.loads((ROOT/'tests'/'validation.json').read_text(encoding='utf-8'))
     if name not in SECTIONS:
         raise ValueError(name)
     return json.loads((ROOT/'banks'/(name+'.json')).read_text())
@@ -90,11 +92,15 @@ def run(suite,tag,version='original',status_only=False):
     code=['engine.py','verify_options.py','calculations.py','address_math.py','execution_math.py',
           'vector_math.py','numerics.py','course_search.py','knowledge/concepts.json','knowledge/documents.db',
           'evaluate.py','tokens.py','lookup.py']
-    if version=='expanded':
+    if version in ('expanded','checked'):
         import assistant
         ask=assistant.ask
         code+=['assistant.py','banks/reference.json','generation.py','technical_refs.py',
                'simt_trace.py','exam_math.py','option_math.py','variants.py','question_bank.py']
+    if version=='checked':
+        import choice_assistant
+        ask=choice_assistant.ask
+        code+=['array_checks.py','choice_assistant.py']
     models=engine.local_models()
     if engine.MODEL not in models or engine.EMBED_MODEL not in models:
         raise RuntimeError('本机生成或向量模型不可用')
@@ -125,7 +131,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('suite',nargs='+',choices=SECTIONS)
     p.add_argument('--tag',required=True)
-    p.add_argument('--version',choices=['original','expanded'],default='original')
+    p.add_argument('--version',choices=['original','expanded','checked'],default='checked')
     p.add_argument('--status',action='store_true')
     a=p.parse_args()
     if not re.fullmatch('[A-Za-z0-9_-]{1,48}',a.tag): p.error('标签只能使用字母、数字、横线和下划线')

@@ -9,6 +9,7 @@ import sys
 import argparse
 import engine
 import assistant
+import choice_assistant
 import question_bank
 import paper_ocr
 from ocr.compare import check as compare_paper
@@ -48,8 +49,12 @@ class Handler(BaseHTTPRequestHandler):
         self.close_connection=True
 
     def reply(self, body, mime="application/json; charset=utf-8", code=200):
-        self.headers_for(code,mime,len(body))
-        self.wfile.write(body)
+        try:
+            self.headers_for(code,mime,len(body))
+            self.wfile.write(body)
+        except (BrokenPipeError,ConnectionResetError):
+            # 导航到另一页或关闭预览会中断尚未发完的状态、图片等请求。
+            self.close_connection=True
 
     def do_GET(self):
         if not self.allowed(): return self.send_error(403)
@@ -142,7 +147,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
         try:
             self.headers_for(200,'application/x-ndjson; charset=utf-8')
-            with closing(assistant.ask(query,mode)) as stream:
+            with closing(choice_assistant.ask(query,mode)) as stream:
                 try:
                     for item in stream: self.event(item)
                 except (BrokenPipeError,ConnectionResetError):
