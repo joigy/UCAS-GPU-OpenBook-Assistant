@@ -1,0 +1,484 @@
+[
+  {
+    "id": "NV01",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "执行空间",
+    "sources": [
+      "01.02.02"
+    ],
+    "query": "【单选】在 CUDA 后端，主机 main 先记录自身位置，依次调用 thrust::for_each(thrust::device, …) 和 thrust::for_each(thrust::host, …)，最后再记录 main 的位置。两次均使用可在两端运行的函数对象。按以上四个代码位置，执行空间的顺序是什么？\nA. CPU、GPU、CPU、CPU\nB. CPU、GPU、GPU、CPU\nC. GPU、GPU、CPU、CPU\nD. CPU、CPU、GPU、CPU",
+    "answer": "A",
+    "explanation": "主机发起算法调用。显式策略选择相应后端，离开算法后 main 仍在主机上执行。"
+  },
+  {
+    "id": "NV02",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "执行策略",
+    "sources": [
+      "01.02.02"
+    ],
+    "query": "【多选】一个 CUDA 程序同时使用 thrust::universal_vector 和 __host__ __device__ 函数对象。以下哪些判断成立？\nA. 显式 thrust::device 在 CUDA 后端选择设备执行算法\nB. 容器可被两端访问就意味着同一轮算法必在两端各执行一次\nC. 函数对象可为两种执行空间分别编译\nD. 显式 thrust::host 选择主机执行算法",
+    "answer": "ACD",
+    "explanation": "容器的可访问性、函数的编译目标和算法的执行策略是三个不同问题。"
+  },
+  {
+    "id": "NV03",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "移植 lambda",
+    "sources": [
+      "01.02.03"
+    ],
+    "query": "【单选】把运行在主机的 thrust::for_each 迁移到 CUDA 设备。输入是两端均可访问的 universal_vector，原 lambda 只有 __host__ 标记。题设工具链支持扩展 lambda。哪一组修改完整？\nA. 只选择 thrust::device，仍只编译主机版 lambda\nB. 只给 lambda 加 __device__，保留 thrust::host\nC. 只在 for_each 后调用 cudaDeviceSynchronize()\nD. 选择 thrust::device，并将 lambda 改成设备可调用",
+    "answer": "D",
+    "explanation": "显式设备策略解决调度目标，设备可调用标记解决函数体在哪里可用。同步不会改变执行空间。"
+  },
+  {
+    "id": "NV04",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "并行调用顺序",
+    "sources": [
+      "01.02.03"
+    ],
+    "query": "【单选】设备端 for_each 对 {1,2,3} 的每个元素打印一条记录，打印缓冲足够且最终完成同步。仅凭这段并行算法能保证什么？\nA. 各元素各处理一次，打印相对先后不能用来证明执行顺序\nB. 输出必严格按 1、2、3 排列\nC. 最先打印的元素恒为最后一个输入值\nD. 同一线程必须连续处理这三个元素",
+    "answer": "A",
+    "explanation": "并行 for_each 没有规定各次调用之间的串行次序。观察到某次打印有序也不足以推出一般保证。"
+  },
+  {
+    "id": "NV05",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "设备排序",
+    "sources": [
+      "01.02.04"
+    ],
+    "query": "【单选】函数 float median(thrust::universal_vector<float> v) 对奇数个元素排序后返回 v[v.size()/2]。要求把排序显式派发给 CUDA 设备，哪一行合适？\nA. thrust::sort(thrust::host, v.begin(), v.end())\nB. std::sort(v.begin(), v.end())\nC. thrust::sort(thrust::device, v.begin(), v.end())\nD. thrust::reverse(thrust::device, v.begin(), v.end())",
+    "answer": "C",
+    "explanation": "使用 Thrust 的 sort 和明确的设备执行策略。逆序操作不会对任意输入排序。"
+  },
+  {
+    "id": "NV06",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "温度迭代",
+    "sources": [
+      "01.02.04"
+    ],
+    "query": "【单选】温度向量初值为 [42,24,50]。每步先对每项执行 t ← t + 0.5×(20−t)，再对更新后的向量求中位数。前两步记录的中位数依次是多少？\nA. 35 和 27.5\nB. 42 和 31\nC. 31 和 25.5\nD. 31 和 22.75",
+    "answer": "C",
+    "explanation": "第一步得到 [31,22,35]，第二步得到 [25.5,21,27.5]。排序后分别取中间值。"
+  },
+  {
+    "id": "NV07",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "方差归约",
+    "sources": [
+      "01.03.02"
+    ],
+    "query": "【多选】已在主机取得均值 μ。希望在 GPU 用 thrust::reduce 求平方差之和，同时不存一整份平方差数组。哪些做法符合这个目标？\nA. 先拷贝 N 个平方差到独立主机数组再逐项归约\nB. 把标量 μ 按值捕获到设备可调用的函数对象中\nC. 对变换后 N 项求和后直接把总和作为总体方差，无需除以 N\nD. 用 transform_iterator 在解引用时算 (x−μ)²",
+    "answer": "BD",
+    "explanation": "变换迭代器把逐元素计算推迟到读取时，归约可以直接消费该范围。捕获标量值避免依赖主机栈地址。"
+  },
+  {
+    "id": "NV08",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "总体方差",
+    "sources": [
+      "01.03.02"
+    ],
+    "query": "【单选】按 NVIDIA 方差练习中的总体方差定义，输入为 [2,4,6,8]。变换迭代器生成平方差，归约后再除以样本总数。最终是多少？\nA. 5\nB. 2.2361\nC. 20\nD. 6.6667",
+    "answer": "A",
+    "explanation": "均值为 5，平方差之和为 9+1+1+9=20。总体方差按 N=4 归一化。"
+  },
+  {
+    "id": "NV09",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "mdspan",
+    "sources": [
+      "01.04.02"
+    ],
+    "query": "【单选】cuda::std::mdspan m(p, height, width) 描述默认行主序的连续二维数据。给定线性下标 id，哪种映射能在非方阵上恢复 (row, col)？\nA. row=id%m.extent(1)，col=id/m.extent(1)\nB. row=id/m.extent(1)，col=id%m.extent(1)\nC. row=id/m.extent(0)，col=id%m.extent(0)\nD. row=id/m.size()，col=id%m.size()",
+    "answer": "B",
+    "explanation": "extent(0) 为行数，extent(1) 为每行的列数。用列数整除得到行号，取余得到列号。"
+  },
+  {
+    "id": "NV10",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "二维模板边界",
+    "sources": [
+      "01.04.02"
+    ],
+    "query": "【多选】一个 4 行、7 列的温度网格按零基下标存储。每个内部点读取上下左右四个邻居，外边缘保持不变。哪些坐标可直接执行内部更新？\nA. (3,2)\nB. (1,5)\nC. (2,1)\nD. (2,6)",
+    "answer": "BC",
+    "explanation": "安全内部点满足 0<row<3 且 0<col<6。最后一行和最后一列都缺少一个邻居。"
+  },
+  {
+    "id": "NV11",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "分段归约",
+    "sources": [
+      "01.05.02"
+    ],
+    "query": "【单选】按行主序展平每行宽 5 的图像。要给 reduce_by_key 惰性产生逐行相同的键，对 counting_iterator 产生的非负元素下标 i 应用哪个表达式？\nA. i * 5\nB. (i + 4) / 5 做整数除法\nC. i % 5\nD. i / 5 做整数除法",
+    "answer": "D",
+    "explanation": "前五项的键为 0，随后五项的键为 1。整除行宽给出连续的行号。"
+  },
+  {
+    "id": "NV12",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "reduce_by_key",
+    "sources": [
+      "01.05.02"
+    ],
+    "query": "【单选】调用 thrust::reduce_by_key 时，等价关系是键相等，规约为加法。输入 key=[0,0,1,1,0]，value=[1,2,3,4,5]。按输出先后得到哪些和值？\nA. 1、2、3、4、5\nB. 15\nC. 3、7、5\nD. 8、7",
+    "answer": "C",
+    "explanation": "算法合并相邻的等键段。首尾的 0 中间隔着另一段，因此输出三段。"
+  },
+  {
+    "id": "NV13",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "分段均值",
+    "sources": [
+      "01.05.03"
+    ],
+    "query": "【单选】每行固定 W 个浮点数。已有按行求和的 reduce_by_key，怎样直接把均值写入输出数组并消除另一次完整的 transform？\nA. 把求和运算改为每合并两个值就除以 2\nB. 让每个分段的最后一个输入值替代该段和\nC. 把值输出端包装成按 W 做浮点除法的 transform_output_iterator\nD. 把键输出端包装成将行号除以 W 的迭代器",
+    "answer": "C",
+    "explanation": "输出变换获得完整的分段和，写出前除以该段长度。两两平均对一般规约树没有结合性。"
+  },
+  {
+    "id": "NV14",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "不等长分段",
+    "sources": [
+      "01.05.03"
+    ],
+    "query": "【多选】把固定行宽的分段均值算法推广到长度不等的段。哪两种方法能正确计算每段算术平均值？\nA. 已有各段长度时，用对应段长对各段和分别归一化\nB. 按段归约 (数值,1) 二元组，再用各段和除以各段计数\nC. 每一段的和都除以最大段长\nD. 只对所有段的第一个元素求和再除以段数",
+    "answer": "AB",
+    "explanation": "每段的分母必须与该段配套。可以同步累计计数，也可以从已知的段边界得到长度。"
+  },
+  {
+    "id": "NV15",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "显式内存空间",
+    "sources": [
+      "01.06.02"
+    ],
+    "query": "【单选】温度程序连续做多轮设备端迭代，隔若干步才把当前快照交给只读主机内存的写盘函数。哪种做法能减少不必要的数据传输？\nA. 每轮计算前后都将全部数组来回拷贝\nB. 两份 device_vector 在设备上交替读写，仅在写盘前把所需快照拷到 host_vector\nC. 每轮在主机重新创建两个向量并丢弃设备结果\nD. 把 device_vector 的裸设备地址直接传给普通主机文件写入函数",
+    "answer": "B",
+    "explanation": "计算期间设备缓冲通过交换角色复用。主机只在需要输出快照时取得数据。"
+  },
+  {
+    "id": "NV16",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "Thrust 容器",
+    "sources": [
+      "01.06.02"
+    ],
+    "query": "【多选】两个长度相同、分配器兼容的 device_vector 分别保存上一步和下一步。哪些说法成立？\nA. 只交换两个设备容器就已把数据复制到主机\nB. 取 raw_pointer_cast 就把设备数据迁移到普通主机数组\nC. 主机需要一份独立快照时可向预分配的 host_vector 做 thrust::copy\nD. 交换两个容器可在下一步复用已有存储",
+    "answer": "CD",
+    "explanation": "swap 交换容器拥有的缓冲。指针转换也只改变指针表示。真正的主机快照需要数据传输。"
+  },
+  {
+    "id": "NV17",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "计算与写盘重叠",
+    "sources": [
+      "02.02.02"
+    ],
+    "query": "【单选】写盘使用已经复制好的主机快照，设备继续做不依赖这份主机缓冲的计算。希望 CPU 写盘与 GPU 计算重叠，同时保证下一轮开始前当前计算完成。在示例的单轮循环中应如何安排？\nA. 异步提交设备计算，CPU 写快照，最后同步设备\nB. 提交前先写完文件，再提交所有计算\nC. 将设备同步放到写盘前并且等所有 GPU 工作完成\nD. 每提交一次设备计算就立即同步，计算全部完成后才写盘",
+    "answer": "A",
+    "explanation": "快照和后续设备计算独立，先把工作排入设备队列，主机可同时写盘。在下一轮复用数据前再等待。"
+  },
+  {
+    "id": "NV18",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "设备变换",
+    "sources": [
+      "02.02.02"
+    ],
+    "query": "【单选】原 tabulate 的计算函数接收的是从 0 开始的元素位置，不是该位置的温度。改用 cub::DeviceTransform::Transform 时哪一种输入能保持这一语义？\nA. 从 1 开始的 counting_iterator，处理元素数为 height×width\nB. 从 0 开始的 counting_iterator，处理元素数为 height×width\nC. 以温度数组作为位置输入且不做转换\nD. 只传入输出数组的首元素作为全部逻辑下标",
+    "answer": "B",
+    "explanation": "计数迭代器在不物化整型索引数组的情况下生成 0 到 N−1。"
+  },
+  {
+    "id": "NV19",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "Nsight Systems",
+    "sources": [
+      "02.02.03"
+    ],
+    "query": "【单选】希望同时观察 CPU 提交 CUDA 调用、GPU kernel 执行、主机与设备间拷贝和操作系统写文件的时间关系，优先选用什么工具？\nA. Nsight Systems\nB. cuobjdump 的反汇编文本\nC. 仅对输出数组计算校验和\nD. 只查看 nvcc 的编译警告",
+    "answer": "A",
+    "explanation": "Nsight Systems 可将主机线程、CUDA API、GPU 活动和相关 OS 活动显示在统一时间线上。"
+  },
+  {
+    "id": "NV20",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "性能时间线",
+    "sources": [
+      "02.02.03"
+    ],
+    "query": "【多选】用 Nsight Systems 分析计算和 I/O 重叠时，哪些判断可靠？\nA. 主机侧的 kernel launch 调用与设备侧执行可在不同轨道观察\nB. 长时间的主机同步调用可能反映等待此前提交的工作\nC. 在启用相应跟踪的前提下，可以结合 OS 运行时轨迹观察主机写文件\nD. 数据搬运可在设备内存传输轨迹中观察",
+    "answer": "ABCD",
+    "explanation": "主机异步提交和设备执行是不同事件。应联合检查调用、拷贝、同步与内核轨迹。"
+  },
+  {
+    "id": "NV21",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "NVTX 范围",
+    "sources": [
+      "02.02.04"
+    ],
+    "query": "【单选】在 C++ 的局部作用域开头创建 nvtx3::scoped_range r{\"write\"}，随后调用写盘函数。正常离开这个作用域时会发生什么？\nA. 启动一个名字是 write 的 GPU 核函数\nB. 对象析构并结束相应的 NVTX 范围\nC. 把日志拷贝到设备全局内存\nD. 自动执行 cudaDeviceSynchronize 等待所有内核",
+    "answer": "B",
+    "explanation": "scoped_range 借助 C++ 对象生存期标记区间，本身不会改变 GPU 同步语义。"
+  },
+  {
+    "id": "NV22",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "NVTX 读图",
+    "sources": [
+      "02.02.04"
+    ],
+    "query": "【单选】给主机代码中的 copy、compute、write、wait 各加一个 NVTX 范围。发现 compute 的主机范围很短，GPU 计算却延续到 write 区间。哪种解释合理？\nA. write 一定在 GPU 上进行文件系统操作\nB. 只要两个范围不重叠，主机和设备便绝无重叠\nC. compute 范围可只包含异步提交，GPU 仍在执行\nD. NVTX 必然把设备执行移动到了写盘线程",
+    "answer": "C",
+    "explanation": "NVTX 在此处标记主机作用域。应通过 GPU 时间线判断设备活动。"
+  },
+  {
+    "id": "NV23",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "多流依赖",
+    "sources": [
+      "02.03.02"
+    ],
+    "query": "【单选】同一设备上，copy_stream 将独立且就绪的快照异步复制到 h_prev，compute_stream 计算下一状态。主机即将从 h_prev 写文件，希望尽量不等计算流。最合适的等待操作是什么？\nA. 在主机直接读取 h_prev，不做等待\nB. cudaDeviceSynchronize() 后才允许写文件\nC. cudaStreamSynchronize(compute_stream)\nD. cudaStreamSynchronize(copy_stream)",
+    "answer": "D",
+    "explanation": "只要快照独立，写盘只依赖这笔复制。等待复制流可以避免不必要的全设备等待。"
+  },
+  {
+    "id": "NV24",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "异步拷贝接口",
+    "sources": [
+      "02.03.02"
+    ],
+    "query": "【单选】从设备数组 d 向锁页主机数组 h 传输 n 个 float。s 为复制流。哪行代码的指针方向、长度单位和流参数都正确？\nA. cudaMemcpyAsync(h,d,n,cudaMemcpyDeviceToHost,s)\nB. cudaMemcpyAsync(h,d,n*sizeof(float),cudaMemcpyHostToDevice,s)\nC. cudaMemcpyAsync(d,h,n*sizeof(float),cudaMemcpyDeviceToHost,s)\nD. cudaMemcpyAsync(h,d,n*sizeof(float),cudaMemcpyDeviceToHost,s)",
+    "answer": "D",
+    "explanation": "参数按目标、源、字节数、方向、流排列。元素数需要乘 sizeof(float)。"
+  },
+  {
+    "id": "NV25",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "锁页内存",
+    "sources": [
+      "02.04.02"
+    ],
+    "query": "【单选】用了 cudaMemcpyAsync 后，设备到主机传输仍可能因主机分页缓冲而阻塞。教程的 Thrust 版本中，哪个容器直接用于主机锁页接收区？\nA. 普通 std::vector<float>\nB. 未注册的 new float[n] 数组\nC. thrust::device_vector<float>\nD. thrust::universal_host_pinned_vector<float>",
+    "answer": "D",
+    "explanation": "锁页主机缓冲避免分页带来的额外暂存风险。示例使用专门的 pinned 容器。"
+  },
+  {
+    "id": "NV26",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "重叠的条件",
+    "sources": [
+      "02.04.02"
+    ],
+    "query": "【多选】主机端接收区已经是锁页内存。关于异步复制与核函数重叠，哪些说法正确？\nA. 锁页分配一旦成功，就能在任意设备和同一流中保证重叠\nB. 仍需确保不存在阻止并行的依赖\nC. 应通过时间线确认是否真正重叠\nD. 设备硬件是否支持计算与搬运并发会影响结果",
+    "answer": "BCD",
+    "explanation": "锁页内存是常见必要条件之一，不能替代硬件能力、合理分流和依赖管理。"
+  },
+  {
+    "id": "NV27",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "单线程启动",
+    "sources": [
+      "03.02.02"
+    ],
+    "query": "【单选】已有 __global__ void check(View a,int row) 核函数。要求在指定流 s 中只启动一个线程，不申请动态共享内存。应该如何调用？\nA. check<<<1,1,0,s>>>(a,row)\nB. check(a,row)\nC. check<<<1,32,0,s>>>(a,row)\nD. check<<<1,1,s,0>>>(a,row)",
+    "answer": "A",
+    "explanation": "启动参数依次为网格、线程块、动态共享内存字节数和流。网格与线程块都取 1。"
+  },
+  {
+    "id": "NV28",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "镜像下标",
+    "sources": [
+      "03.02.02"
+    ],
+    "query": "【单选】行号采用从 0 开始的索引，一个网格有 H 行，行 r 与其上下镜像行比较。同一列上应读取哪一行？\nA. r+H\nB. H−r\nC. H/2−r\nD. H−1−r",
+    "answer": "D",
+    "explanation": "首行和末行配对，其下标之和总是 H−1。"
+  },
+  {
+    "id": "NV29",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "网格覆盖",
+    "sources": [
+      "03.02.03"
+    ],
+    "query": "【单选】一行有 1501 列，要让 CUDA 每个线程只检查一列，线程块大小为 256。采用刚好覆盖整行的最少块数并保护越界线程。启动多少个块，最后一块有多少个列号有效？\nA. 7 块，221 个有效\nB. 5 块，221 个有效\nC. 6 块，221 个有效\nD. 6 块，35 个有效",
+    "answer": "C",
+    "explanation": "1501=5×256+221。还需要一个块，最后有 256−221=35 个线程应跳过读取。"
+  },
+  {
+    "id": "NV30",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "索引与边界",
+    "sources": [
+      "03.02.03"
+    ],
+    "query": "【多选】一维网格检查一行的每一列，宽度不一定是块大小的整数倍。下列哪些操作能共同保证一列只被一个有效线程检查且无越界？\nA. 在读取前排除 column>=width 的线程\nB. 块数对 width/blockSize 向上取整\nC. 所有块都仅使用 threadIdx.x 作为列号\nD. 用 blockIdx.x*blockDim.x + threadIdx.x 计算列号",
+    "answer": "ABD",
+    "explanation": "全局线程号保证跨块唯一，向上取整保证覆盖，尾部保护排除无效位置。"
+  },
+  {
+    "id": "NV31",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "原子直方图",
+    "sources": [
+      "03.03.02"
+    ],
+    "query": "【单选】多个 CUDA 块并发统计同一个全局直方图。不同线程可落入同一 bin，普通 histogram[bin]++ 会丢失更新。下列哪项能直接修正这一点？\nA. 用覆盖所有写入线程的原子引用对实际 bin 执行 fetch_add(1)\nB. 把 bin 声明为 volatile 而保持非原子自增\nC. 在非原子自增后加入一次 __syncthreads()\nD. 只将局部寄存器副本改成原子变量，且不写回",
+    "answer": "A",
+    "explanation": "读、加、写组成一个不可分割的原子更新，且作用域必须包含所有竞争者。"
+  },
+  {
+    "id": "NV32",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "原子返回值",
+    "sources": [
+      "03.03.02"
+    ],
+    "query": "【单选】一个整型计数器初值为 6，只有两个线程对它各执行一次同一作用域下的原子 fetch_add(1)。两次返回值构成的无序集合是什么？\nA. {8,8}\nB. {6,7}\nC. {6,6}\nD. {7,8}",
+    "answer": "B",
+    "explanation": "fetch_add 返回修改前的旧值。两个操作按某一顺序原子生效，最终计数为 8。"
+  },
+  {
+    "id": "NV33",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "块内汇总",
+    "sources": [
+      "03.04.02"
+    ],
+    "query": "【单选】每块使用一份已清零的私有直方图。所有线程原子更新完成后，由前 10 个线程将 10 个 bin 合并到全局。__syncthreads() 应放在哪里？\nA. 只在开始累加前调用，读出时不再等待\nB. 在各线程完成局部自增之后、进入前 10 个线程的条件分支之前\nC. 只在所有全局合并结束后调用\nD. 只放在前 10 个线程进入的分支里",
+    "answer": "B",
+    "explanation": "必须在读取前让整块线程都完成局部更新。把块屏障放到非一致分支中不满足参与要求。"
+  },
+  {
+    "id": "NV34",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "原子作用域",
+    "sources": [
+      "03.04.02"
+    ],
+    "query": "【多选】一份块私有直方图仅由本块操作，最终全局直方图由同一设备上多个块合并。哪些说法成立？\nA. 对全局 bin 使用 block 范围原子足以协调任意多个块\nB. 多个块竞争的全局 bin 可用 device 范围原子合并\nC. 只要局部更新使用原子操作，就不再需要任何读出阶段的同步\nD. 私有 bin 的原子更新可以选择 block 范围",
+    "answer": "BD",
+    "explanation": "原子范围取决于竞争者。块内更新可用块级原子，跨块合并需覆盖整个设备。读出前仍要保证本块的所有更新已完成。"
+  },
+  {
+    "id": "NV35",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "共享内存直方图",
+    "sources": [
+      "03.05.02"
+    ],
+    "query": "【多选】将每块私有直方图改放到 __shared__ int hist[10]。线程分工清零，之后原子累加，最后分工读出。哪些步骤需要注意？\nA. 合并到所有块共享的全局数组仍需防止跨块写冲突\nB. 不同块会获得彼此独立的同名块内共享数组\nC. 清零完成后需在第一次并发更新前让全块会合\nD. 局部累计结束后需在读出前让全块会合",
+    "answer": "ABCD",
+    "explanation": "共享数组属于一个块，初始化、更新与合并是三个有依赖的阶段。共享存储本身不提供原子性。"
+  },
+  {
+    "id": "NV36",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "访问量估算",
+    "sources": [
+      "03.05.02"
+    ],
+    "query": "【单选】一个 CUDA 网格含 80 个块，每块 256 线程，每个线程处理 1 个样本。改为块内私有计数后，每块无条件对 10 个全局 bin 各执行一次原子加。全局原子加次数从多少降到多少？\nA. 20480 降到 10\nB. 20480 降到 2560\nC. 800 降到 80\nD. 20480 降到 800",
+    "answer": "D",
+    "explanation": "逐样本更新为 80×256 次。按块汇总后为 80×10 次，局部原子加不计入全局次数。"
+  },
+  {
+    "id": "NV37",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "CUB 块协作",
+    "sources": [
+      "03.06.02"
+    ],
+    "query": "【单选】声明 H=cub::BlockHistogram<int,256,1,10>。整个线程块共同调用 H 的 Histogram。按照练习的做法，H::TempStorage 应如何组织？\nA. 每个线程各自在寄存器中独占一份并互不通信\nB. 直接复用未分配的空指针\nC. 在共享内存声明一份供整个块协作使用的临时区\nD. 只分配一份进程内普通主机栈变量给所有块",
+    "answer": "C",
+    "explanation": "BlockHistogram 为块级集体原语，练习在共享内存分配临时存储并在读出阶段前同步。"
+  },
+  {
+    "id": "NV38",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "批量直方图",
+    "sources": [
+      "03.06.02"
+    ],
+    "query": "【多选】推广到 block_size=128、items_per_thread=4、num_bins=16，所有输入下标均合法。关于一次完整块级直方图运算，哪些判断正确？\nA. 该块共处理 128 个样本\nB. 每个线程要提供 4 个输入 bin 编号\nC. 每个线程要提供 16 个输入 bin 编号\nD. 输出包含 16 个桶的计数",
+    "answer": "BD",
+    "explanation": "每块样本数是块线程数乘每线程元素数。桶数决定直方图长度，二者含义不同。"
+  },
+  {
+    "id": "NV39",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "热点冲突",
+    "sources": [
+      "03.03.02",
+      "03.05.02"
+    ],
+    "query": "【单选】所有线程输入值相同，因而不断命中同一 bin。把全局直方图改为块内私有计数再合并，性能改善的直接原因是什么？\nA. 改变了输入概率分布，使样本平均分到各个 bin\nB. 把大部分竞争限制在各块内部，减少争用同一全局地址的操作\nC. 让块内每一个线程都独占整个共享数组\nD. 让全部原子指令自动转化为普通写入",
+    "answer": "B",
+    "explanation": "块私有化可减少全局热点上的串行更新，但块内同一 bin 仍可能存在原子争用。"
+  },
+  {
+    "id": "NV40",
+    "vendor": "NVIDIA",
+    "origin": "官方练习改编",
+    "topic": "跨流快照",
+    "sources": [
+      "02.03.02",
+      "02.04.02"
+    ],
+    "query": "【多选】应用用独立流复制快照并计算下一轮。去掉临时快照后，计算流可能在拷贝完成前覆盖复制源。哪些修改可以消除这个风险？\nA. 把确实依赖同一缓冲的复制与后续覆盖按正确顺序放到同一流\nB. 建立依赖，令覆盖源缓冲的操作等待复制完成\nC. 保持独立的设备端快照，并在复制完成前不改它\nD. 只把目标主机缓冲换成锁页内存，无须处理源缓冲生存期",
+    "answer": "ABC",
+    "explanation": "锁页只解决主机缓冲的分页问题。防止源数据被提前覆盖，需要隔离存储或明确的执行顺序。"
+  }
+]

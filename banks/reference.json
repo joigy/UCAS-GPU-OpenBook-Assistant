@@ -1,0 +1,671 @@
+[
+  {
+    "id": "K01",
+    "vendor": "NVIDIA",
+    "title": "Thrust 调度与编译",
+    "tags": [
+      "执行空间",
+      "执行策略",
+      "execution space",
+      "thrust::for_each",
+      "thrust::host",
+      "thrust::device",
+      "__host__",
+      "universal_vector",
+      "where_am_I",
+      "for_each",
+      "__host__ __device__"
+    ],
+    "text": "主机 main 负责提交算法。Thrust 的显式执行策略优先于从迭代器推断的后端。在 CUDA 后端中，thrust::host 指向 CPU，thrust::device 指向 GPU。设备策略需要可在设备上调用的函数对象。__host__ __device__ 允许两端编译，一次调用只按选定策略执行。并行 for_each 不保证不同元素的执行先后。",
+    "sources": [
+      "01.02.02",
+      "01.02.03"
+    ]
+  },
+  {
+    "id": "K02",
+    "vendor": "NVIDIA",
+    "title": "Thrust 的内存与排序",
+    "tags": [
+      "universal_vector",
+      "device_vector",
+      "host_vector",
+      "thrust::copy",
+      "thrust::sort",
+      "std::sort",
+      "raw_pointer_cast",
+      "拷到主机",
+      "设备排序",
+      "中位数",
+      "温度向量",
+      "device_ptr"
+    ],
+    "text": "device_vector 封装设备内存，host_vector 使用主机存储，universal_vector 可供两端访问。异地缓冲用 thrust::copy 传输。交换相容容器可轮换缓冲角色，raw_pointer_cast 取得裸指针，不负责搬运。显式设备排序可用 thrust::sort(thrust::device,begin,end)，奇数个有序值的中位元素下标为 n/2。",
+    "sources": [
+      "01.02.04",
+      "01.06.02"
+    ]
+  },
+  {
+    "id": "K03",
+    "vendor": "NVIDIA",
+    "title": "计数与变换迭代器",
+    "tags": [
+      "counting_iterator",
+      "transform_iterator",
+      "迭代器",
+      "方差",
+      "平方差",
+      "variance",
+      "squared_differences",
+      "惰性"
+    ],
+    "text": "make_counting_iterator(start) 按索引生成连续值，make_transform_iterator(first,f) 解引用时应用 f，避免存储中间数组。传给设备函数的标量可按值捕获。总体方差把相对均值的平方差相加，再除以总数。估计样本方差时才考虑 N−1。",
+    "sources": [
+      "01.03.02",
+      "01.05.02"
+    ]
+  },
+  {
+    "id": "K04",
+    "vendor": "NVIDIA",
+    "title": "连续键与输出变换",
+    "tags": [
+      "分段",
+      "reduce_by_key",
+      "行键",
+      "row_ids",
+      "row_temperature",
+      "segment",
+      "transform_output_iterator",
+      "行号",
+      "分段均值",
+      "段长度",
+      "分段求和"
+    ],
+    "text": "reduce_by_key 将连续等键区间分别归约，分隔的同名键产生不同段。连续行主序下可对计数序列做整除行宽来生成行键。make_transform_output_iterator 在写出时变换每段结果。例如定长段求和后可逐段除以段长，不等长时需对应段的计数。反复对二元输入取平均通常没有结合性。",
+    "sources": [
+      "01.05.02",
+      "01.05.03"
+    ]
+  },
+  {
+    "id": "K05",
+    "vendor": "NVIDIA",
+    "title": "二维视图与边界",
+    "tags": [
+      "mdspan",
+      "extent(",
+      "二维视图",
+      "四邻域",
+      "线性下标",
+      "镜像行",
+      "symmetry_check_kernel",
+      "二维网格",
+      "上下左右",
+      "四个邻居",
+      "内部点",
+      "上下镜像"
+    ],
+    "text": "默认 layout_right 的二维 mdspan 从裸指针与高、宽构成。extent(0) 为行数 H，extent(1) 为列数 W，线性下标整除 W 得行，余数得列。上下镜像的行下标之和为 H−1。模板运算须先验证各邻居有效，再访问内存。",
+    "sources": [
+      "01.04.02",
+      "03.02.02",
+      "03.02.03"
+    ]
+  },
+  {
+    "id": "K06",
+    "vendor": "NVIDIA",
+    "title": "计算与主机 I/O 重叠",
+    "tags": [
+      "写盘",
+      "写文件",
+      "计算与 I/O",
+      "compute-io",
+      "DeviceTransform",
+      "thrust::tabulate",
+      "store(write_step",
+      "主机快照"
+    ],
+    "text": "先把当前状态保存到独立的主机快照。用 CUB DeviceTransform 的异步路径提交下一轮运算，索引型变换可从 counting_iterator(0) 读取位置。主机在设备工作期间写已就绪的快照，在下一次需要设备结果之前同步。如果在写盘前先同步所有运算，就失去这部分重叠。",
+    "sources": [
+      "02.02.02",
+      "01.06.02"
+    ]
+  },
+  {
+    "id": "K07",
+    "vendor": "NVIDIA",
+    "title": "性能跟踪与 NVTX",
+    "tags": [
+      "nsight systems",
+      "nsys",
+      "NVTX",
+      "scoped_range",
+      "系统时间线",
+      "OS runtime",
+      "内存传输轨迹"
+    ],
+    "text": "nsys profile 可记录 CPU、CUDA API、GPU 内核及内存搬运的时间关系。配合 OS runtime 观察主机 I/O，检查同步调用的等待时间。nvtx3::scoped_range 按 C++ 对象生命周期标注主机范围，离开作用域时结束。CPU 发射区间与 GPU 执行区间通常不同，标注不会让设备同步。",
+    "sources": [
+      "02.02.03",
+      "02.02.04"
+    ]
+  },
+  {
+    "id": "K08",
+    "vendor": "NVIDIA",
+    "title": "CUDA 异步复制与缓冲生存期",
+    "tags": [
+      "cudaMemcpyAsync",
+      "copy_stream",
+      "compute_stream",
+      "复制流",
+      "计算流",
+      "异步拷贝",
+      "异步复制",
+      "独立流",
+      "锁页",
+      "pinned_vector",
+      "主机缓冲"
+    ],
+    "text": "cudaMemcpyAsync(dst,src,bytes,kind,stream) 以字节为单位。主机侧可用 cudaMallocHost 或 Thrust 的 universal_host_pinned_vector 分配锁页缓冲。重叠还取决于不同流的依赖和硬件能力，应用时间线核实。消费目标或覆盖源之前必须确认复制结束，可等对应流或事件，或用独立快照并保护其生存期。",
+    "sources": [
+      "02.03.02",
+      "02.04.02"
+    ]
+  },
+  {
+    "id": "K09",
+    "vendor": "NVIDIA",
+    "title": "核函数与一维覆盖",
+    "tags": [
+      "单线程核函数",
+      "symmetry",
+      "网格覆盖",
+      "一列",
+      "一维网格",
+      "网格大小",
+      "启动参数",
+      "<<<",
+      "cuda::ceil_div",
+      "核函数",
+      "启动一个线程",
+      "每线程一列",
+      "越界线程",
+      "最少块数",
+      "线程块大小",
+      "kernel launch",
+      "<<<1,",
+      "每个线程只检查"
+    ],
+    "text": "从主机发射 __global__ 函数时，<<<网格维度,块维度,动态共享字节数,流>>> 中第三、四参数可选。一维线程号为 blockIdx.x*blockDim.x+threadIdx.x。每个线程一次处理一个元素时，覆盖长度 N 所需块数是 ceil(N/块长)，末块需要判界。",
+    "sources": [
+      "03.02.02",
+      "03.02.03"
+    ]
+  },
+  {
+    "id": "K10",
+    "vendor": "NVIDIA",
+    "title": "原子读改写",
+    "tags": [
+      "atomic_ref",
+      "fetch_add",
+      "计数器",
+      "atomicadd",
+      "读改写",
+      "丢失更新",
+      "原子范围",
+      "原子作用域",
+      "atomicCAS",
+      "thread_scope_device",
+      "thread_scope_block",
+      "范围原子",
+      "块范围",
+      "原子操作",
+      "原子更新",
+      "跨块合并"
+    ],
+    "text": "对同一对象做普通读改写会丢更新，volatile 不提供原子性。atomic_ref 要绑定实际存储，fetch_add 返回更新前的值。作用域须覆盖所有竞争者，块内共享的私有副本可选 block 范围，同一设备跨块合并可用 device 范围。原子操作本身不等于所有参与者完成了该阶段。",
+    "sources": [
+      "03.03.02",
+      "03.04.02"
+    ]
+  },
+  {
+    "id": "K11",
+    "vendor": "NVIDIA",
+    "title": "直方图的阶段同步",
+    "tags": [
+      "直方图",
+      "histogram",
+      "私有计数",
+      "热点冲突",
+      "私有 bin",
+      "分工清零",
+      "局部直方",
+      "局部统计",
+      "桶计数"
+    ],
+    "text": "按块私有化能减轻全局热点。块内共享存储需要显式初始化。全块清零后同步，再原子累加，再全块同步，最后分工合并到全局。块屏障应由参与块的所有线程一致到达。若每块对每桶合并一次，全局更新次数是块数乘桶数，不含块内更新。",
+    "sources": [
+      "03.04.02",
+      "03.05.02"
+    ]
+  },
+  {
+    "id": "K12",
+    "vendor": "NVIDIA",
+    "title": "CUB 块级协作",
+    "tags": [
+      "BlockHistogram",
+      "TempStorage",
+      "块级直方图",
+      "桶的计数",
+      "items_per_thread",
+      "每线程元素数",
+      "cub::BlockHistogram"
+    ],
+    "text": "cub::BlockHistogram<T,块线程数,每线程输入个数,桶数> 由全块线程协作。每线程提供有效的桶编号数组，每块样本量是块线程数乘每线程输入个数。临时区可用每块共享的 TempStorage，集体调用 Histogram 后在分工读取前同步。",
+    "sources": [
+      "03.06.02"
+    ]
+  },
+  {
+    "id": "K13",
+    "vendor": "CANN",
+    "title": "AscendCL 的资源与顺序",
+    "tags": [
+      "aclInit",
+      "aclFinalize",
+      "aclrtCreate",
+      "aclrtDestroy",
+      "aclrtSetDevice",
+      "aclrtResetDevice",
+      "运行管理",
+      "运行时资源",
+      "资源管理",
+      "Context",
+      "Stream",
+      "异步任务",
+      "执行顺序",
+      "AscendCL 运行时"
+    ],
+    "text": "AscendCL 是面向昇腾的应用接口。Host 管理计算任务，Device 执行计算。常见显式初始化顺序为 aclInit、aclrtSetDevice、aclrtCreateContext、aclrtCreateStream。Context 管理相关资源，同一 Stream 内的普通异步工作按序执行。结束时先等工作完成并释放资源，再销毁 Stream、Context，重置设备并 aclFinalize。",
+    "sources": [
+      "acl-course-1",
+      "asc-launch"
+    ]
+  },
+  {
+    "id": "K14",
+    "vendor": "CANN",
+    "title": "设备内存与复制",
+    "tags": [
+      "aclrtGetMemInfo",
+      "aclrtMalloc",
+      "aclrtFree",
+      "aclrtMemcpy",
+      "设备内存",
+      "主机内存",
+      "destMax",
+      "可用内存",
+      "可用字节",
+      "ACL_MEMCPY"
+    ],
+    "text": "aclrtMallocHost 配对 aclrtFreeHost，aclrtMalloc 配对 aclrtFree。aclrtGetMemInfo 依次输出 free、total 字节数。aclrtMemcpy(dst,destMax,src,count,kind) 先给目标地址及容量，再给源和传输字节数。按实际方向选择 ACL_MEMCPY_HOST_TO_DEVICE、DEVICE_TO_HOST 或 DEVICE_TO_DEVICE 等枚举。",
+    "sources": [
+      "acl-course-4",
+      "asc-async"
+    ]
+  },
+  {
+    "id": "K15",
+    "vendor": "CANN",
+    "title": "AscendCL 异步依赖",
+    "tags": [
+      "aclrtMemcpyAsync",
+      "aclrtSynchronizeStream",
+      "异步复制",
+      "异步操作",
+      "异步任务",
+      "异步传输",
+      "同步一条",
+      "流完成",
+      "acl_stream",
+      "Host 发射",
+      "aclrtSynchronize",
+      "aclrtLaunch"
+    ],
+    "text": "异步接口成功提交，尚不能断定结果已就绪。Host 读取目标、重用或释放缓冲之前，应确认相关工作已完成。可调用 aclrtSynchronizeStream 等待目标流上已提交的工作，无关流未必完成。分流并行取决于硬件与依赖，在另一个无依赖的流上等待不能保证数据就绪。",
+    "sources": [
+      "acl-course-1",
+      "asc-async",
+      "asc-launch"
+    ]
+  },
+  {
+    "id": "K16",
+    "vendor": "CANN",
+    "title": "ATC 模型转换",
+    "tags": [
+      "ATC",
+      ".om",
+      "ONNX",
+      "--framework",
+      "--soc_version",
+      "--model",
+      "--input_shape",
+      "--output",
+      "离线模型转换",
+      "离线模型路径"
+    ],
+    "text": "ATC 可将支持的源模型编译成适合目标昇腾芯片的 .om 文件。课程示例用 --model 指定源路径，--framework=5 指定 ONNX，--soc_version 选择目标芯片，--input_shape 提供输入名和尺寸，--output 设定输出路径与文件名前缀。模型转换与运行时模型推理是不同阶段。",
+    "sources": [
+      "acl-course-3",
+      "camp-application-camp_README.md"
+    ]
+  },
+  {
+    "id": "K17",
+    "vendor": "CANN",
+    "title": "AIPP 与设备预处理",
+    "tags": [
+      "AIPP",
+      "静态预处理",
+      "色域转换",
+      "--insert_op_conf",
+      "归一化参数",
+      "动态预处理"
+    ],
+    "text": "AIPP 可在推理输入端完成色彩转换、减均值、归一化等。静态 AIPP 常通过 ATC 的 --insert_op_conf 在转换时指定，固定参数随离线模型保存。动态配置能力需结合具体版本与芯片。压缩图像解码与缩放通常另由 DVPP 或软件处理。",
+    "sources": [
+      "acl-course-3",
+      "acl-course-5"
+    ]
+  },
+  {
+    "id": "K18",
+    "vendor": "CANN",
+    "title": "离线推理与描述符",
+    "tags": [
+      "aclmdl",
+      "aclDataBuffer",
+      "aclCreateDataBuffer",
+      "Dataset",
+      "DataBuffer",
+      "模型描述",
+      "输出缓冲",
+      "模型装载",
+      "模型加载",
+      "输出空间",
+      "模型推理"
+    ],
+    "text": "aclmdlLoadFromFile 得到 modelId。对静态模型，用 aclmdlCreateDesc、aclmdlGetDesc 构造描述，再查询各输入输出数量和所需字节。推理前申请实际内存，用 aclCreateDataBuffer 封装地址与大小，经 aclmdlAddDatasetBuffer 放入 Dataset。aclmdlExecute 接受模型 ID 与输入输出集合。用完再释放相关资源并卸载模型。",
+    "sources": [
+      "acl-course-4"
+    ]
+  },
+  {
+    "id": "K19",
+    "vendor": "CANN",
+    "title": "DVPP 硬件与数据格式",
+    "tags": [
+      "DVPP",
+      "VPC",
+      "JPEGD",
+      "JPEGE",
+      "视频编解码",
+      "图像缩放",
+      "图像解码",
+      "媒体处理",
+      "视频解码",
+      "图像编码",
+      "JPEG 解码"
+    ],
+    "text": "DVPP 是设备侧的媒体处理硬件，可分担主机解码、缩放、裁剪等工作。JPEGD 把压缩的 JPEG 解码成像素数据，JPEGE 反向编码。VPC 可裁剪或缩放，VDEC/VENC 分别处理视频解码和编码。宽高 stride 描述对齐后的存储跨度，有效图像尺寸与补齐区要分开。",
+    "sources": [
+      "acl-course-5"
+    ]
+  },
+  {
+    "id": "K20",
+    "vendor": "CANN",
+    "title": "DVPP 缓冲区约束",
+    "tags": [
+      "acldvppMalloc",
+      "acldvppFree",
+      "DVPP 分配",
+      "内存管理",
+      "DVPP 侧",
+      "DVPP数据",
+      "宽 stride",
+      "高 stride",
+      "向上对齐",
+      "对齐要求"
+    ],
+    "text": "课程的传统 DVPP 接口用 acldvppMalloc/acldvppFree 满足专用硬件的地址对齐、可达性等要求。这仍是 Device 内存，同一设备与普通设备缓冲间复制可用 ACL_MEMCPY_DEVICE_TO_DEVICE。对齐至 a 的最小容量为 ceil(有效尺寸/a)×a，具体限制因芯片、模块、格式而异。",
+    "sources": [
+      "acl-course-5"
+    ]
+  },
+  {
+    "id": "K21",
+    "vendor": "CANN",
+    "title": "Ascend C 逻辑块与切分",
+    "tags": [
+      "blockLength",
+      "GetBlockIdx",
+      "GetBlockNum",
+      "totalLength",
+      "tileNum",
+      "每个核",
+      "每核",
+      "逻辑块",
+      "核间划分",
+      "分块约定",
+      "切分"
+    ],
+    "text": "Ascend C 均分示例中 GetBlockNum() 表示总逻辑块数，GetBlockIdx() 是当前块编号，核内首地址偏移为块编号乘每块元素数。若每个 tile 再拆 BUFFER_NUM 份，每轮长度为 blockLength/tileNum/BUFFER_NUM，轮数为 tileNum×BUFFER_NUM。存在余数时检查两级切分和最后一块的边界。",
+    "sources": [
+      "asc-plug",
+      "asc-add",
+      "asc-kernel"
+    ]
+  },
+  {
+    "id": "K22",
+    "vendor": "CANN",
+    "title": "TPipe、TQue 和 TBuf",
+    "tags": [
+      "TPipe",
+      "TQue",
+      "TBuf",
+      "InitBuffer",
+      "缓冲块",
+      "缓冲队列",
+      "每个队列",
+      "队列深度",
+      "队列准备",
+      "depth"
+    ],
+    "text": "TPipe 管理设备本地缓冲和同步事件。InitBuffer(q,num,len) 分配 num 个缓冲，每块长 len 字节。TQue 的模板 depth 用于队列深度，不要求等于分配块数。TBuf 可提供计算用临时区。多队列空间按各自的块数和块长分别相乘后相加，再考虑对齐与额外存储。",
+    "sources": [
+      "asc-resapi",
+      "asc-plug"
+    ]
+  },
+  {
+    "id": "K23",
+    "vendor": "CANN",
+    "title": "Ascend C 数据流水",
+    "tags": [
+      "CopyIn",
+      "Compute →",
+      "CopyOut",
+      "VECIN",
+      "VECOUT",
+      "AllocTensor",
+      "FreeTensor",
+      "EnQue",
+      "DeQue",
+      "输入队列",
+      "输出队列",
+      "流水线次序",
+      "双缓冲",
+      "double buffer"
+    ],
+    "text": "典型向量任务分为 CopyIn 搬入、Compute 计算、CopyOut 写回。输入队列处在 VECIN，输出队列处在 VECOUT。生产者 AllocTensor 后填入并 EnQue，消费者 DeQue 取用，完成后再 FreeTensor。双缓冲允许不同分片的搬运与计算重叠，也会增加本地内存用量，吞吐量不保证翻倍。",
+    "sources": [
+      "asc-plug",
+      "asc-add",
+      "asc-kernel"
+    ]
+  },
+  {
+    "id": "K24",
+    "vendor": "CANN",
+    "title": "张量与长度单位",
+    "tags": [
+      "DataCopy",
+      "GlobalTensor",
+      "LocalTensor",
+      "SetGlobalBuffer",
+      "GM_ADDR",
+      "xLocal",
+      "xGm",
+      "元素偏移",
+      "逻辑位置"
+    ],
+    "text": "GlobalTensor 关联 GM，LocalTensor 对应片上本地缓冲。连续元素重载 DataCopy(dst,src,count) 的 count 以元素为单位，带类型的张量下标也按元素计算。InitBuffer 的长度按字节，需乘 sizeof(T)。其他带结构参数的搬运重载应分别检查文档。",
+    "sources": [
+      "asc-plug",
+      "asc-add"
+    ]
+  },
+  {
+    "id": "K25",
+    "vendor": "CANN",
+    "title": "算子注册与 Tiling",
+    "tags": [
+      "TilingKey",
+      "TILING_KEY_IS",
+      "TilingFunc",
+      "GET_TILING_DATA",
+      "Tiling 数据",
+      "注册与分块",
+      "AddCustom",
+      "序列化",
+      "形状推导",
+      "算子注册"
+    ],
+    "text": "AddCustom 案例的 Host 负责注册算子、推导形状和类型、读取输入规模、设置 blockDim、保存 Tiling 数据并选择键值。设备端 GET_TILING_DATA 解析字段，TILING_KEY_IS 区分实现分支。若下发的键与唯一分支不符且没有兜底，对应的计算不会执行。",
+    "sources": [
+      "asc-tiling",
+      "asc-kernel"
+    ]
+  },
+  {
+    "id": "K26",
+    "vendor": "CANN",
+    "title": "矩阵存储与乘累加",
+    "tags": [
+      "Mmad",
+      "CopyND2NZ",
+      "LoadData",
+      "MatMul 示例",
+      "沿 N 方向",
+      "矩阵乘累加",
+      "A2 队列"
+    ],
+    "text": "该 Ascend C 示例通过 CopyND2NZ 变换布局，LoadData 将数据载入后续局部存储，用 Mmad 完成矩阵乘累加。A[M,K] 和 B[K,N] 的输出为 [M,N]，按 N 切分可分别产生输出列，沿 K 分块得到的部分和需要累加。",
+    "sources": [
+      "asc-mm"
+    ]
+  },
+  {
+    "id": "K27",
+    "vendor": "CANN",
+    "title": "昇腾调试与测量",
+    "tags": [
+      "msprof",
+      "profiling",
+      "CPU 调试",
+      "NPU 上机",
+      "算子耗时",
+      "性能指标",
+      "流水线指标",
+      "NPU 主机样例",
+      "算子调试"
+    ],
+    "text": "CANN 算子可以在支持的 CPU 调试路径上检查部分索引和计算逻辑。真实硬件的存储、同步、流水与性能仍需 NPU 验证。msprof 用于昇腾性能采集与分析，可按场景关注算子耗时、流水利用率和访存。",
+    "sources": [
+      "asc-launch",
+      "asc-note",
+      "camp-training_camp_task_3.md"
+    ]
+  },
+  {
+    "id": "K28",
+    "vendor": "CANN",
+    "title": "TorchNPU 算子接入",
+    "tags": [
+      "TorchNPU",
+      "op-plugin",
+      "PrivateUse1",
+      "TORCH_LIBRARY",
+      "Meta 实现",
+      "框架当前",
+      "算子 schema"
+    ],
+    "text": "该扩展先声明算子 schema。PrivateUse1 后端绑定调用昇腾核的真实入口，Meta 后端根据输入构造形状、类型等元数据。自定义核传入框架当前 NPU 流来遵循既有顺序，使用当前流本身并不等待所有设备完成。",
+    "sources": [
+      "asc-plug",
+      "asc-pdoc"
+    ]
+  },
+  {
+    "id": "K29",
+    "vendor": "CANN",
+    "title": "历史 TF 1.x 环境",
+    "tags": [
+      "npu_bridge",
+      "NpuOptimizer",
+      "NPURunConfig",
+      "tf.ConfigProto",
+      "TensorFlow 1",
+      "TF 1.x",
+      "Estimator 模式",
+      "旧版适配",
+      "模型营"
+    ],
+    "text": "仅适用于训练营使用的早期 TensorFlow 1.x。桥接模块为 npu_bridge.npu_init。Session 示例在 ConfigProto 的 rewrite_options.custom_optimizers 里注册 NpuOptimizer，关闭 remapping 并将配置传给 Session。训练营学员的 Estimator 示例用 NPURunConfig 保留模型目录、保存间隔和 session_config。不要套用于当前 TorchNPU。",
+    "sources": [
+      "camp-training_camp_task_1.md",
+      "asc-npu",
+      "camp-answers"
+    ]
+  },
+  {
+    "id": "K30",
+    "vendor": "CANN",
+    "title": "逐元素操作与归约",
+    "tags": [
+      "TIK",
+      "Softmax",
+      "最后一维",
+      "逐元素",
+      "归一化",
+      "FP16 张量",
+      "算子营",
+      "Softmax 归约"
+    ],
+    "text": "逐元素运算中每个张量的元素总数为各维度乘积，按实际读写次数和元素字节数计有效流量。TIK 一类低层实现按块把 GM 数据搬入本地缓冲运算后写回。稳定 Softmax 先在指定轴减去该轴最大值，再取指数并除以该轴指数和。若分段，须先正确合并统计量。",
+    "sources": [
+      "camp-operator_camp_README.md",
+      "asc-add"
+    ]
+  }
+]

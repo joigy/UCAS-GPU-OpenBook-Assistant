@@ -1,0 +1,200 @@
+[
+  {
+    "id": "G01",
+    "query": "【单选】In a simplified streaming multiprocessor, the arithmetic pipelines include a regular SP path and a special function unit. Which pair of instructions belongs to the special function path?\nA. Integer add and shift\nB. Global load and store\nC. Matrix load and multiply-accumulate\nD. Sine and reciprocal square root",
+    "answer": "D",
+    "explanation": "该模型中 SFU 负责 SIN 和 RSQ 等特殊函数指令。",
+    "pages": [
+      45
+    ]
+  },
+  {
+    "id": "G02",
+    "query": "【单选】一个 warp 已得到类型为 float 的 WMMA 累加器片段 frag。现在需将每个元素的数值取负，且不改变矩阵形状。哪种方法不依赖矩阵坐标与各 lane 所持元素的具体映射？\nA. 仅由 lane 0 遍历 frag.x 并取负\nB. 所有 lane 各自遍历本地 frag.num_elements 项并逐项执行 frag.x[t] = -frag.x[t]\nC. 假定 lane 编号等于矩阵行号，再按行取负\nD. 把 frag.num_elements 乘以 −1",
+    "answer": "B",
+    "explanation": "对所有元素施加同一逐元素运算时，每个线程可直接处理自己持有的全部片段元素，不需要知道其矩阵坐标。",
+    "pages": [
+      53
+    ]
+  },
+  {
+    "id": "G03",
+    "query": "【单选】某 SM 上限为 1536 个线程、16 个线程块、48 KiB 共享内存和 65536 个寄存器。每块 192 个线程，使用 9 KiB 共享内存，每线程用 48 个寄存器。warp 大小为 32，忽略资源分配粒度，任务充分。按驻留 warp 数除以最大 warp 数计算，理论占用率是多少？\nA. 62.5%\nB. 75%\nC. 87.5%\nD. 100%",
+    "answer": "A",
+    "explanation": "四项限制分别允许 8、16、5、7 块，故最多 5 块，即 30 个 warp。最大为 48 个 warp，30/48=62.5%。",
+    "pages": [
+      103,
+      104,
+      127,
+      343
+    ]
+  },
+  {
+    "id": "G04",
+    "query": "【单选】A 1D CUDA grid launches 11 blocks of 70 threads. A warp has 32 lanes. Counting partially filled warps, how many distinct warps are formed over the entire grid?\nA. 24\nB. 25\nC. 33\nD. 32",
+    "answer": "C",
+    "explanation": "线程束在各块内独立形成，不能跨块拼接。每块向上取整为 3 个 warp，共 33 个。",
+    "pages": [
+      102,
+      103
+    ]
+  },
+  {
+    "id": "G05",
+    "query": "【多选】考虑没有协作式启动和跨块同步机制的普通 CUDA kernel。哪些设计符合线程块可按任意顺序调度的要求？\nA. 每个块读取同一只读表，并写入互不重叠的输出区间\nB. 块 1 在入口处直接使用块 0 应当已经计算好的结果，仅靠块编号保证先后\nC. 依赖所有块第一阶段输出的处理放到同一流后续启动的第二个 kernel\nD. 每个块先在自己的共享内存中协作计算，块内正确同步后各自回写结果",
+    "answer": "ACD",
+    "explanation": "普通 block 没有按编号执行的保证。独立块、块内同步和同一流依次执行的两个 kernel 都能避免假设块间顺序。",
+    "pages": [
+      102,
+      116,
+      209
+    ]
+  },
+  {
+    "id": "G06",
+    "query": "【单选】一个固定的小型卷积掩码由整个 grid 只读使用。以下哪种访问模式最能利用常量缓存对同一 warp 的广播？\nA. 每个 lane 依次覆盖掩码中的同一位置\nB. 同一条加载指令中各 lane 读取互不相同的掩码位置\nC. 每个 lane 在计算过程中频繁更新一份私有掩码\nD. 每轮所有活跃 lane 读取同一个掩码系数，再分别乘以各自的输入像素",
+    "answer": "D",
+    "explanation": "warp 对同一只读系数的同时访问可由常量缓存广播，输入像素仍可因线程而异。",
+    "pages": [
+      172
+    ]
+  },
+  {
+    "id": "G07",
+    "query": "【单选】一维卷积的掩码宽为 7、步长为 1。对连续 15 个内部输出，朴素实现每次乘法都从全局内存读取一个输入值，分块实现只把所需的每个不同输入读一次。忽略缓存和掩码读取，前者与后者的输入读取次数之比是多少？\nA. 3\nB. 5\nC. 7\nD. 15",
+    "answer": "B",
+    "explanation": "朴素读取 15×7=105 次，分块读取 15+7−1=21 次，比例为 5。",
+    "pages": [
+      176,
+      178
+    ]
+  },
+  {
+    "id": "G08",
+    "query": "【单选】Five independent chunks go through H2D copy, kernel execution and D2H copy, taking 2, 5 and 3 ms per chunk respectively. Each stage has one dedicated engine, different stages may overlap perfectly, and there are enough buffers. From an empty pipeline, what is the minimum time for all five chunks to finish?\nA. 25 ms\nB. 27 ms\nC. 30 ms\nD. 50 ms",
+    "answer": "C",
+    "explanation": "第一段需 10 ms，以后每 5 ms 完成一段。总时长为 10+4×5=30 ms。",
+    "pages": [
+      208,
+      214
+    ]
+  },
+  {
+    "id": "G09",
+    "query": "【多选】关于 CUDA 主机端的页锁定内存及 DMA 传输，哪些说法正确？\nA. 锁页内存由设备侧 cudaMalloc 分配并由 cudaFree 释放\nB. cudaHostAlloc 分配的缓冲区位于主机内存\nC. 普通可分页主机内存参与拷贝时，运行时可能先用锁页缓冲区中转\nD. 只要使用锁页内存，拷贝就一定能与任意 kernel 重叠",
+    "answer": "BC",
+    "explanation": "页锁定使 DMA 期间物理页保持稳定，普通内存可能需中转。锁页内存通过主机 API 管理，实际重叠还受硬件和任务依赖限制。",
+    "pages": [
+      199,
+      204,
+      205,
+      207
+    ]
+  },
+  {
+    "id": "G10",
+    "query": "【单选】A dense 6×9 matrix is stored in column-major order with a leading dimension of 8 elements, including padding. Which zero-based element offset corresponds to A[4,5], where the first index is the row?\nA. 44\nB. 34\nC. 37\nD. 49",
+    "answer": "A",
+    "explanation": "列主序下每列间隔 8 个元素，偏移为 5×8+4=44。",
+    "pages": [
+      170,
+      232,
+      235
+    ]
+  },
+  {
+    "id": "G11",
+    "query": "【单选】在通信域 comm 内，进程 2 执行 MPI_Send(buf, 5, MPI_FLOAT, 4, 17, comm)。进程 4 有足够的接收空间，s 为有效状态指针。下列哪个调用能匹配这条消息并完整收下数据？\nA. MPI_Recv(x, 5, MPI_FLOAT, 4, 17, comm, s)\nB. MPI_Recv(x, 5, MPI_FLOAT, 2, 4, comm, s)\nC. MPI_Recv(x, 3, MPI_FLOAT, 2, 17, comm, s)\nD. MPI_Recv(x, 8, MPI_FLOAT, 2, 17, comm, s)",
+    "answer": "D",
+    "explanation": "接收源为进程 2，标签为 17。接收 count 是容量上限，8 足以容纳 5 个 float，3 会截断消息。",
+    "pages": [
+      310,
+      311
+    ]
+  },
+  {
+    "id": "G12",
+    "query": "【单选】Triton 分块矩阵乘中，B 的地址表达式为 b_ptr + k*stride_bk + n*stride_bn。当前 stride_bk=96，stride_bn=1，BLOCK_SIZE_K=12。固定 n，推进到下一块 K 时，同一块内相对位置的指针应前移多少个元素？\nA. 12\nB. 1152\nC. 96\nD. 4608",
+    "answer": "B",
+    "explanation": "沿 K 维前进 12 行，每行跨 96 个元素。因此前移 12×96=1152 个元素，无须再乘字节数。",
+    "pages": [
+      347
+    ]
+  },
+  {
+    "id": "G13",
+    "query": "【多选】在 Triton 中处理二维张量 x，沿 axis=1 操作，且每行最大元素唯一。哪些算子与所述输出相符？\nA. tl.cumsum(x, axis=1) 为各行生成逐位置前缀和\nB. tl.sum(x, axis=1) 将各行归约为行和\nC. tl.argmax(x, axis=1) 返回各行最大值所在的列索引\nD. tl.max(x, axis=1) 返回各行最大值所在的列索引",
+    "answer": "ABC",
+    "explanation": "argmax 给出位置，max 给出数值。sum 是归约，cumsum 是扫描，会保留各位置的累计结果。",
+    "pages": [
+      375
+    ]
+  },
+  {
+    "id": "G14",
+    "query": "【单选】A benchmarking script for a custom Triton kernel needs to measure runtime and check its output against a reference tensor within a tolerance. Which pair of triton.testing helpers performs these tasks, in that order?\nA. do_bench and assert_close\nB. assert_close and perf_report\nC. perf_report and Benchmark\nD. Benchmark and do_bench",
+    "answer": "A",
+    "explanation": "do_bench 用于计时，assert_close 检验输入是否在给定误差范围内一致。",
+    "pages": [
+      379
+    ]
+  },
+  {
+    "id": "G15",
+    "query": "【单选】在简化的 warp 内压缩模型中，32 个逻辑 lane 被固定划分为连续的 4 组，每组 8 个 lane。硬件一个周期处理一组，可跳过全空组，但不跨组搬移线程。若本条指令只有 lane 0、7、16、20、31 活跃，最少需要几个执行周期？\nA. 1\nB. 2\nC. 3\nD. 4",
+    "answer": "C",
+    "explanation": "第 0、2、3 组各有活跃线程，第 1 组全空可跳过，故需 3 个周期。",
+    "pages": [
+      513,
+      514
+    ]
+  },
+  {
+    "id": "G16",
+    "query": "【多选】对比同一 warp 内的分歧路径管理方案，哪些说法成立？\nA. MPM 要求先将所有活跃线程跨线程块重新打包，才能跟踪分支\nB. MPM 用拆分表记录不同 warp split 的执行状态\nC. MPM 的收敛表仅用于记录全局内存写回地址\nD. DPS 限制为双路径，而 MPM 可管理超过两条路径",
+    "answer": "BD",
+    "explanation": "多路径模型用拆分表和收敛表分别管理路径执行与重汇合，突破双路径限制，无需先做跨块压缩。",
+    "pages": [
+      539,
+      540
+    ]
+  },
+  {
+    "id": "G17",
+    "query": "【单选】某 warp 的所有活跃线程都执行无副作用的整数加法 r=a+b。已证明 a 和 b 各自在整个 warp 内一致，且加法无溢出。哪种优化能直接消除各 lane 对该加法的重复计算？\nA. 将寄存器文件改成更多 bank，但仍由每个 lane 独立计算\nB. 在标量数据通路计算一次，再把结果广播给需要它的 lane\nC. 为每个 lane 创建一个独立的 CUDA 流\nD. 将这条加法拆成两个控制流分支",
+    "answer": "B",
+    "explanation": "两个操作数均统一，结果也统一。标量化只需一次运算，再对活跃线程广播。",
+    "pages": [
+      615
+    ]
+  },
+  {
+    "id": "G18",
+    "query": "【单选】In a GPU design that shares physical SRAM between a software-managed scratchpad and L1, why can an accepted scratchpad read bypass cache tag matching?\nA. The scratchpad always fetches data from DRAM first\nB. All scratchpad requests are guaranteed to target one bank\nC. Scratchpad reads cannot be issued by inactive lanes\nD. The address directly determines the scratchpad storage location",
+    "answer": "D",
+    "explanation": "共享内存地址直接指定 bank 及其内部位置，无须先判断目标缓存块是否驻留。",
+    "pages": [
+      676
+    ]
+  },
+  {
+    "id": "G19",
+    "query": "【单选】在一种采用读请求排序表和读请求存储表的 DRAM 调度器中，多个读请求访问同一 bank 的同一行。哪种组织能让调度器直接找到这组请求？\nA. 对每条读请求分配一个不同 bank，再按线程号排序\nB. 排序表存放完整行数据，存储表只保留指令 PC\nC. 排序表将同一 bank、同行的地址映射到同一指针，指针关联存储表中的请求列表\nD. 两个表都仅按照请求所属的 warp 编号建立索引",
+    "answer": "C",
+    "explanation": "排序表按地址聚合同 bank 同行的请求，存储表承载各个独立请求的列表。",
+    "pages": [
+      709,
+      710
+    ]
+  },
+  {
+    "id": "G20",
+    "query": "【多选】关于分区式寄存器文件的设计权衡，下列哪些说法成立？\nA. 只要增加分区数，就一定能让所有访问在同一个周期完成\nB. 若一条指令的操作数跨分区分布，可能产生额外的取数延迟\nC. 不同分区间的负载均衡和冲突仲裁会影响实际效果\nD. 减少单个分区所需的端口数有助于降低面积和动态功耗",
+    "answer": "BCD",
+    "explanation": "分区可缩短局部布线并降低端口开销，但也带来跨区传输与仲裁问题，寄存器分配会影响这些成本。",
+    "pages": [
+      657,
+      658
+    ]
+  }
+]

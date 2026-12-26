@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>计算核对 · GPU 架构与编程</title>
+<style>
+:root{--ink:#142e3d;--muted:#55697a;--line:#d8e1e6;--green:#006d5c;--mint:#e3f4ee}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f8;color:var(--ink);font:16px/1.65 system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.wrap{max-width:1170px;margin:auto;padding:0 32px}
+header{background:white;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .row{min-height:74px}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2{font-size:19px}
+h3{font-size:15px}
+button,input{color:inherit;font:inherit}
+button,a{background:none;border:0;color:var(--green);padding:0;cursor:pointer;text-decoration:none}
+button:hover,a:hover{text-decoration:underline;text-underline-offset:4px}
+a,small,p,label,button,dt,dd{font-size:14px}
+small,p,label,dt{color:var(--muted)}
+a{flex-shrink:0;font-weight:600}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #56ac98;outline-offset:2px}
+nav{display:flex;gap:30px;margin:25px 0 21px;border-bottom:1px solid var(--line)}
+nav button{padding:9px 0 14px;color:var(--muted);font-size:16px;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+nav button[aria-pressed=true]{color:var(--green);border-color:currentColor}
+.columns{display:grid;grid-template-columns:minmax(0,0.89fr) minmax(0,1.2fr);gap:22px;align-items:start;margin-bottom:50px}
+section{min-width:0;background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 7px #10283004;padding:23px 25px}
+#help{margin:7px 0 14px}
+#fields,.totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 16px}
+input{display:block;min-width:0;width:100%;height:42px;margin-top:5px;background:#fcfdfd;border:1px solid #bbcbd3;border-radius:8px;font:16px ui-monospace,monospace;padding:7px 10px;color:var(--ink)}
+input[aria-invalid=true]{border-color:#b85c18}
+#presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:15px}
+#presets button{padding:5px 9px;border-radius:6px;background:#eef5f4}
+#error{padding:10px 13px;border-radius:8px;background:#fff5e8;color:#954c0d;margin-top:14px}
+.totals{background:var(--mint);border-radius:10px;padding:14px 16px;margin:14px 0}
+.totals dt{color:#255d54}
+.totals dd{font-size:22px;line-height:1.4;font-weight:650;color:var(--green)}
+.data div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.data dd{font-weight:550;text-align:right}
+.notes{margin-top:17px}
+.notes p{margin-top:5px}
+#result h3{margin-top:18px}
+#banks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:10px auto}
+#banks span{border-radius:5px;text-align:center;background:#f1f4f6;font-size:14px;padding:4px 0}
+#banks small{display:block;font-size:11px}
+#banks .hit{background:var(--mint);color:var(--green)}
+#banks .conflict{background:#fce7d2;color:#8a410d}
+@media(max-width:850px){
+ .wrap{padding:0 17px}.columns{gap:15px}section{padding:17px}
+ #fields{gap:13px 9px}
+}
+@media(max-width:735px){
+ .columns{grid-template-columns:1fr}.wrap{padding:0 13px}
+ h1,h2{font-size:17px}header small{display:block;font-size:13px}
+ nav{gap:8px;justify-content:space-between;margin:10px 0 15px}
+ nav button{font-size:14px;padding:11px 0}
+ .totals{gap:6px;padding:12px}.totals dd{font-size:19px}
+ .data div{gap:7px}label,dt,dd{font-size:13px}
+}
+@media print{
+ body{background:white;color:black}
+ header a,button:not([aria-pressed=true]),#presets{display:none}
+ .columns{display:block}section{border:0;padding:12px 0;box-shadow:none}
+ #fields{grid-template-columns:repeat(4,1fr)}input{padding:0;border:0;height:auto}
+ .data div{padding:4px 0}#banks,dl{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row"><h1>GPU 架构与编程 <small>· 计算核对</small></h1><a href="/">← 返回助手</a></div></header>
+<main class="wrap">
+ <nav aria-label="计算类型">
+  <button id="grid" aria-pressed="true">网格与分歧</button>
+  <button id="occupancy" aria-pressed="false">SM 占用率</button>
+  <button id="memory" aria-pressed="false">访存与冲突</button>
+ </nav>
+ <div class="columns">
+  <section>
+   <div class="row"><h2>题设参数</h2><button id="reset">恢复示例</button></div>
+   <p id="help"></p>
+   <div id="fields"></div>
+   <div id="presets"></div>
+  </section>
+  <section aria-live="polite">
+   <h2>计算结果</h2>
+   <p id="error" role="alert" hidden></p>
+   <div id="result"></div>
+  </section>
+ </div>
+</main>
+<script id="logic">
+'use strict';
+const fields = {
+  grid: [
+    ['nx','数据宽度 Nx',1000,1,2147483647*1024], ['ny','数据高度 Ny',1,1,65535*1024],
+    ['bx','块宽 Bx',128,1,1024], ['by','块高 By',1,1,1024]
+  ],
+  occupancy: [
+    ['threads','每块线程数',256,1,1024], ['registers','每线程寄存器数',40,0],
+    ['shared','每块共享内存 (B)',16384,0], ['smShared','每 SM 共享内存 (B)',65536,0],
+    ['smThreads','每 SM 线程上限',2048,1], ['smWarps','每 SM warp 上限',64,1],
+    ['smBlocks','每 SM 块数上限',32,1], ['smRegisters','每 SM 寄存器数',65536,0],
+    ['regUnit','每 warp 寄存器粒度',0,0], ['memUnit','共享内存粒度 (B)',0,0]
+  ],
+  memory: [
+    ['lanes','活跃线程数',32,1,32], ['stride','步长（float 个数）',1,0],
+    ['offset','起始偏移 (B)',0,0]
+  ]
+};
+function checked(mode, raw) {
+  const data = {};
+  for (const [key,label,,min,max=2147483647] of fields[mode]) {
+    const value = String(raw[key]).trim(), n = Number(value);
+    if (!/^\d+$/.test(value) || !Number.isSafeInteger(n) || n < min || n > max)
+      throw Object.assign(new Error(label+' 应为 '+min+' 至 '+max+' 的整数。'), {key});
+    data[key] = n;
+  }
+  return data;
+}
+function gridCalc(raw) {
+  const {nx,ny,bx,by} = checked('grid', raw);
+  const gx = Math.ceil(nx/bx), gy = Math.ceil(ny/by), t = bx*by;
+  if (t > 1024) throw new Error('每块线程数 Bx × By 不能超过 1024。');
+  if (gx > 2147483647 || gy > 65535) throw new Error('按本页假设，网格上限为 2,147,483,647 × 65,535 个块。');
+  const blocks = BigInt(gx)*BigInt(gy), perBlock = Math.ceil(t/32);
+  let partial = 0n, edge = 0n, divergent = 0n, empty = 0n;
+  // 完整列和尾列分别与完整行和尾行组合，任意规模只枚举至多四种块。
+  function groups(n,b) { return [[b,Math.floor(n/b)],[n%b,Number(n%b !== 0)]]; }
+  for (const [w,cols] of groups(nx,bx)) for (const [h,rows] of groups(ny,by)) {
+    const count = BigInt(cols)*BigInt(rows);
+    if (!count) continue;
+    for (let start=0; start<t; start+=32) {
+      const stop = Math.min(start+32,t);
+      let good = 0;
+      for (let i=start; i<stop; i++) if (i%bx < w && Math.floor(i/bx) < h) good++;
+      if (!good) empty += count;
+      else if (good < 32) {
+        partial += count;
+        if (w < bx || h < by) edge += count;
+        if (good < stop-start) divergent += count;
+      }
+    }
+  }
+  const warps = blocks*BigInt(perBlock);
+  return {gx,gy,t,blocks,perBlock,warps,tail:t%32 ? blocks : 0n,partial,edge,divergent,empty,
+    full:warps-partial-empty,launched:blocks*BigInt(t),useful:BigInt(nx)*BigInt(ny)};
+}
+function occupancyCalc(raw) {
+  const {threads,registers,shared,smThreads,smWarps,smBlocks,smRegisters,smShared,regUnit,memUnit} = checked('occupancy',raw);
+  const w = Math.ceil(threads/32);
+  const regs = regUnit ? w*Math.ceil(32*registers/regUnit)*regUnit : threads*registers;
+  const bytes = memUnit ? Math.ceil(shared/memUnit)*memUnit : shared;
+  const limits = {'块数':smBlocks,'线程':Math.floor(smThreads/threads),'warp':Math.floor(smWarps/w),
+    '寄存器':regs ? Math.floor(smRegisters/regs) : Infinity,'共享内存':bytes ? Math.floor(smShared/bytes) : Infinity};
+  const blocks = Math.min(...Object.values(limits));
+  const bottlenecks = Object.keys(limits).filter(key => limits[key] === blocks);
+  return {w,regs,bytes,limits,blocks,bottlenecks,warps:w*blocks,capacity:smWarps,percent:100*w*blocks/smWarps};
+}
+function memoryCalc(raw) {
+  const {lanes,stride,offset} = checked('memory',raw);
+  if (offset%4) throw Object.assign(new Error('float 起始地址须按 4 B 对齐。请输入 4 的倍数。'),{key:'offset'});
+  const sectors = new Set(), words = new Set(), banks = Array(32).fill(0);
+  for (let lane=0; lane<lanes; lane++) {
+    const word = offset/4 + lane*stride;
+    sectors.add(Math.floor(word/8));
+    if (!words.has(word)) banks[word%32]++;
+    words.add(word);
+  }
+  return {banks,sectors:sectors.size,distinct:words.size,degree:Math.max(...banks),sectorIds:[...sectors]};
+}
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const hints = {
+  grid:'每个线程处理一个元素。一维题将 Ny 和 By 都设为 1。每个 warp 有 32 个位置。',
+  occupancy:'填写单个 SM 的资源上限，寄存器以 32 位为单位。用量或分配粒度未知时可填 0，结果仅为宽松上限。',
+  memory:'一个 warp 的前若干个线程各读一个 float。相对于 128 B 对齐基址填写偏移，步长 0 表示同址读取。'
+};
+const presets = {
+  grid:[['一维尾块',[1000,1,128,1]],['二维边缘',[35,33,16,16]],['非整 warp',[100,1,20,1]]],
+  occupancy:[['共享内存受限',[256,40,16384,65536]],['寄存器受限',[256,64,4096,65536]]],
+  memory:[['连续',[32,1,0]],['错开 4 B',[32,1,4]],['跨 32 字',[32,32,0]],['广播',[32,0,0]]]
+};
+const saved = {};
+let mode = 'grid';
+function add(parent,tag,text='',cls='') {
+  const el = document.createElement(tag);
+  el.className = cls;
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+function fmt(n) { return typeof n === 'string' ? n : n.toLocaleString('zh-CN'); }
+function pair(a,b) { return fmt(a)+' / '+fmt(b); }
+function table(cls, entries) {
+  const dl = add($('result'),'dl','',cls);
+  for (const [label,value] of entries) {
+    const row = add(dl,'div');
+    add(row,'dt',label);
+    add(row,'dd',fmt(value));
+  }
+}
+function notes(...lines) {
+  const box = add($('result'),'div','','notes');
+  add(box,'h3','公式与假设');
+  for (const line of lines) add(box,'p',line);
+}
+function renderGrid(raw) {
+  const x = gridCalc(raw);
+  table('totals',[['线程块总数',x.blocks],['warp 总数',x.warps]]);
+  table('data',[
+    ['网格 Gx × Gy',fmt(x.gx)+' × '+fmt(x.gy)],
+    ['每块线程数 / warp 数',pair(x.t,x.perBlock)],
+    ['启动线程 / 有效线程',pair(x.launched,x.useful)],
+    ['块尾不足 32 线程的 warp',x.tail],
+    ['全有效 / 部分有效 / 全无效 warp',pair(x.full,x.partial)+' / '+fmt(x.empty)],
+    ['边缘块中部分有效的 warp',x.edge],
+    ['边界判断发生分歧的 warp',x.divergent]
+  ]);
+  notes(
+    'Gx = ⌈Nx / Bx⌉，Gy = ⌈Ny / By⌉。总 warp 数 = Gx × Gy × ⌈Bx × By / 32⌉。各块独立分组，线程按 x 维优先排列。',
+    '只判断一次 (x < Nx && y < Ny)。每个 warp 中通过判断的线程数为 1–31 时计为部分有效。仅有部分位置空缺，不一定发生分歧。',
+    '边缘块指包含越界线程的块。只有实际启动的线程中既有通过也有未通过时，才计为分歧。这里统计逻辑条件，不推断编译后的分支指令数。'
+  );
+}
+function renderOccupancy(raw) {
+  const x = occupancyCalc(raw);
+  table('totals',[['每 SM 驻留块上限',x.blocks],['理论占用率',fmt(Number(x.percent.toFixed(4)))+'%']]);
+  const details = Object.entries(x.limits).map(([k,v]) => k+' '+(v === Infinity ? '不限' : fmt(v)));
+  table('data',[
+    ['驻留 warp / 最大 warp',pair(x.warps,x.capacity)],
+    ['每块 warp 数',x.w],['每块分配寄存器',x.regs],['每块分配共享内存',fmt(x.bytes)+' B'],
+    ['限制资源',x.bottlenecks.join('、')]
+  ]);
+  if (!x.blocks) add($('result'),'p','按这些参数，单个线程块已超出 SM 资源上限。请检查参数和单位。');
+  add($('result'),'h3','各项允许的最大块数');
+  add($('result'),'p',details.join(' · '));
+  notes(
+    '每项上限 = ⌊SM 容量 / 每块用量⌋。驻留块数取所有上限的最小值。占用率 = 驻留块数 × ⌈每块线程数 / 32⌉ / 每 SM 最大 warp 数。',
+    '寄存器粒度为 0 时按实际线程数 × 每线程用量计算。指定粒度后，先将 32 个线程所需寄存器向上取整到粒度的倍数，再乘每块 warp 数。共享内存按块向上取整。',
+    '假定线程块供应充足，不额外校验具体芯片的单块资源限制、SM 分区、系统保留量或其他内核的占用。'
+  );
+}
+function renderMemory(raw) {
+  const x = memoryCalc(raw);
+  table('totals',[['全局内存扇区数',x.sectors],['共享内存冲突度',x.degree === 1 ? '1（无冲突）' : x.degree+' 路']]);
+  table('data',[
+    ['不同地址 / 涉及的 Bank',pair(x.distinct,x.banks.filter(Boolean).length)],
+    ['不重复数据 / 扇区覆盖',fmt(x.distinct*4)+' B / '+fmt(x.sectors*32)+' B']
+  ]);
+  add($('result'),'h3','各 Bank 读取的不同字数');
+  const chart = add($('result'),'div');
+  chart.id = 'banks';
+  x.banks.forEach((n,i) => {
+    const cell = add(chart,'span','',n > 1 ? 'conflict' : n ? 'hit' : '');
+    add(cell,'small','B'+i);
+    cell.append(document.createTextNode(String(n)));
+  });
+  const details = add($('result'),'details');
+  add(details,'summary','查看相对扇区编号');
+  add(details,'p',x.sectorIds.join('、'));
+  notes(
+    '两种存储空间分别套用同一组地址。第 i 个线程读取的 32 位字编号 w = 起始偏移 / 4 + i × 步长。',
+    '全局内存按 32 B 扇区计数。扇区编号 = ⌊w / 8⌋，取不同编号的个数。这里只统计覆盖范围，不推断实际 DRAM 请求次数。',
+    '共享内存按 32 个 Bank、每 Bank 宽 4 B 计算。Bank 编号 = w mod 32。同址读取合并为广播，冲突度取单个 Bank 内不同字数的最大值。'
+  );
+}
+function calculate() {
+  const data = saved[mode] = {};
+  for (const [key] of fields[mode]) {
+    data[key] = $(key).value;
+    $(key).removeAttribute('aria-invalid');
+  }
+  $('error').hidden = true;
+  $('result').replaceChildren();
+  try {
+    ({grid:renderGrid,occupancy:renderOccupancy,memory:renderMemory})[mode](data);
+  } catch (err) {
+    if (err.key) $(err.key).setAttribute('aria-invalid','true');
+    $('error').textContent = err.message;
+    $('error').hidden = false;
+  }
+}
+function selectMode(name, values) {
+  mode = name;
+  for (const tab of document.querySelectorAll('nav button')) tab.setAttribute('aria-pressed',String(tab.id === mode));
+  $('help').textContent = hints[mode];
+  $('fields').replaceChildren();
+  $('presets').replaceChildren();
+  fields[mode].forEach(([key,text,initial],i) => {
+    const label = add($('fields'),'label',text);
+    const input = add(label,'input');
+    input.id = key;
+    input.inputMode = 'numeric';
+    input.autocomplete = 'off';
+    input.value = values ? values[i] ?? initial : saved[mode]?.[key] ?? initial;
+  });
+  for (const [label,preset] of presets[mode])
+    add($('presets'),'button',label).onclick = () => selectMode(mode,preset);
+  calculate();
+}
+$('fields').oninput = calculate;
+$('reset').onclick = () => selectMode(mode,[]);
+for (const button of document.querySelectorAll('nav button')) button.onclick = () => selectMode(button.id);
+selectMode('grid');
+</script>
+</body>
+</html>

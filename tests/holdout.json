@@ -1,0 +1,203 @@
+[
+  {
+    "id": "H01",
+    "query": "【单选】A training system must store each input in 16 bits and retain the same exponent field width as IEEE binary32. Which allocation of sign, exponent and explicit fraction bits meets the requirement?\nA. 1, 5, 10\nB. 1, 7, 8\nC. 1, 8, 7\nD. 1, 8, 8",
+    "answer": "C",
+    "explanation": "FP32 有 8 位指数。16 位减去 1 位符号和 8 位指数后剩 7 位小数，对应 BF16。",
+    "pages": [
+      54,
+      187
+    ]
+  },
+  {
+    "id": "H02",
+    "query": "【单选】执行 thrust::transform(x.begin(), x.end(), y.begin(), y.begin(), -2.0f * _1 + _2)，其中 _1、_2 分别引用两个输入序列的当前元素。若 x=[2,-1,4]、y=[5,3,-2] 且两者不重叠，执行结束时 y 为多少？\nA. [1,5,-10]\nB. [-8,-7,8]\nC. [9,1,6]\nD. [5,3,-2]",
+    "answer": "A",
+    "explanation": "该调用逐元素计算 y−2x，结果写回第四个参数指定的 y 起点。",
+    "pages": [
+      26,
+      28
+    ]
+  },
+  {
+    "id": "H03",
+    "query": "【单选】灰度图像前三行依次为 [12,24,60]、[36,48,72]、[84,96,108]。用半径 1 的方形均值滤波计算左上角像素，窗口含中心点，仅累计图像内的像素，分母为实际累计个数。输出值是多少？\nA. 12\nB. 13\nC. 24\nD. 30",
+    "answer": "D",
+    "explanation": "窗口中有效值为 12、24、36、48，总和 120。越界位置不计入分母，120÷4=30。",
+    "pages": [
+      100,
+      101
+    ]
+  },
+  {
+    "id": "H04",
+    "query": "【多选】在支持并发托管内存访问的 CUDA 设备上，数据通过 cudaMallocManaged 分配。关于该区域的迁移和使用，哪些说法正确？\nA. 调用 cudaMemAdviseSetPreferredLocation 对应的建议后，所有页必定已迁移完毕\nB. 主机与设备可以用同一个托管指针访问这一区域\nC. 可通过 cudaMemPrefetchAsync 提前向指定处理器请求迁移\nD. 使用统一内存后，主机无须等待依赖的 GPU 写操作完成即可安全读取新结果",
+    "answer": "BC",
+    "explanation": "托管指针可用于主机和设备，预取可提前请求迁移。首选位置只是策略提示，统一寻址也不能消除读写依赖。",
+    "pages": [
+      86,
+      217,
+      219
+    ]
+  },
+  {
+    "id": "H05",
+    "query": "【单选】某分块矩阵乘的一轮计算从全局内存各读取一次 24×24 的 A 子块和 B 子块，元素为 4 字节 FP32。计算 24×24 个输出的部分和，每个输出执行 24 次乘加，每次乘加按 2 FLOP 计。仅计本轮 A、B 的读流量，算术强度是多少？\nA. 3 FLOP/B\nB. 6 FLOP/B\nC. 12 FLOP/B\nD. 24 FLOP/B",
+    "answer": "B",
+    "explanation": "本轮执行 2×24³=27648 FLOP，读取 2×24²×4=4608 字节，两者相除为 6 FLOP/B。",
+    "pages": [
+      127
+    ]
+  },
+  {
+    "id": "H06",
+    "query": "【单选】A row-major device array contains 70 floats per logical row. Adjacent row starts are 320 bytes apart, and sizeof(float) is 4 bytes. What is the byte offset of element [4][17] from the base, using zero-based indices?\nA. 337\nB. 1188\nC. 1297\nD. 1348",
+    "answer": "D",
+    "explanation": "行起点按 320 字节递增，列偏移需由元素换成字节，4×320+17×4=1348。",
+    "pages": [
+      169,
+      170
+    ]
+  },
+  {
+    "id": "H07",
+    "query": "【单选】所有加法均按 IEEE 754 binary32 逐步舍入到最近值，中点取偶，禁止重排和额外精度。设 a=16777216、b=1、c=−16777216。表达式 (a+b)+c 与 (a+c)+b 依次得到什么？\nA. 0 与 1\nB. 1 与 0\nC. 1 与 1\nD. 0 与 0",
+    "answer": "A",
+    "explanation": "a=2²⁴，其上方相邻可表示数间隔为 2。a+1 恰在中点，取偶回到 a。先算 a+c 则恰为零，可完整保留 b。",
+    "pages": [
+      187,
+      190,
+      191
+    ]
+  },
+  {
+    "id": "H08",
+    "query": "【多选】在支持 CUDA 动态并行的设备上，哪些描述符合动态并行的定义与适用场景？\nA. 在设备上执行的线程可以发起子网格\nB. 必须由主机提前为所有子网格逐一确定启动时刻\nC. 递归划分产生的下一层子问题数量可在运行期间确定\nD. 同一层不同任务的子任务数量可以不同",
+    "answer": "ACD",
+    "explanation": "动态并行允许设备端启动新的网格，适用于嵌套、递归和运行时才知道工作量的不规则任务。",
+    "pages": [
+      229,
+      230
+    ]
+  },
+  {
+    "id": "H09",
+    "query": "【单选】A hypothetical full-duplex serial GPU link has six lanes. Each lane transmits 5.0 Gbit/s of raw bits in each direction using 8b/10b encoding. Ignoring other overhead, what is the one-way payload rate in decimal GB/s?\nA. 2.4\nB. 3.75\nC. 3.0\nD. 6.0",
+    "answer": "C",
+    "explanation": "单向原始速率为 6×5=30 Gbit/s，编码有效率 8/10，再除以 8 得 3.0 GB/s。双向速率不相加。",
+    "pages": [
+      197
+    ]
+  },
+  {
+    "id": "H10",
+    "query": "【单选】OpenMP 并行区恰有 3 个线程。进入前 int x=5, sum=0。并行区声明 firstprivate(x) shared(sum)，每个线程先执行 x += omp_get_thread_num()，再在同一个 critical 区中执行 sum += x。并行区结束后，外层的 x 和 sum 分别是多少？\nA. 7 和 18\nB. 5 和 18\nC. 5 和 15\nD. 8 和 21",
+    "answer": "B",
+    "explanation": "线程 0、1、2 各自从 5 开始，分别加到 5、6、7。互斥累加得到 18，外层 x 没有被改写。",
+    "pages": [
+      289,
+      290
+    ]
+  },
+  {
+    "id": "H11",
+    "query": "【单选】一个 OpenACC 循环计算 C[i]=A[i]+B[i]，i 从 0 到 n−1。假设各数组都尚未在设备上创建，主机仅提供 A、B 初值，循环完整覆盖 C。下列哪个数据子句组合恰好传输所需输入和最终输出，且不传输 C 的初值？\nA. copyin(A[0:n], B[0:n]) copyout(C[0:n])\nB. copyout(A[0:n], B[0:n]) copyin(C[0:n])\nC. copyin(A[0:n], B[0:n], C[0:n])\nD. copyin(A[0:n]) copyout(B[0:n], C[0:n])",
+    "answer": "A",
+    "explanation": "copyin 将两个输入带入设备，copyout 在退出时带回输出 C，不要求先传入 C 的初始值。",
+    "pages": [
+      275,
+      277
+    ]
+  },
+  {
+    "id": "H12",
+    "query": "【多选】Which statements correctly describe Triton debugging facilities?\nA. tl.static_assert can validate a compile-time condition\nB. tl.static_print reports a different runtime value for every processed input element\nC. tl.device_print is intended for runtime inspection\nD. TRITON_INTERPRET=1 can be used with Python breakpoints to step through a kernel",
+    "answer": "ACD",
+    "explanation": "static 系列用于编译期检查和输出，device 系列用于运行期。解释器模式下可配合 Python 调试器逐步检查。",
+    "pages": [
+      384,
+      385
+    ]
+  },
+  {
+    "id": "H13",
+    "query": "【单选】在 cuTile Python 中，已将 cuda.tile 导入为 ct。主机端要调度一个用 @ct.kernel 标记的核函数，核函数把全局数组读取为 tile，计算后再将结果写到全局数组。三个动作依次对应哪组 API？\nA. ct.load、ct.launch、ct.store\nB. ct.launch、ct.store、ct.load\nC. ct.kernel、ct.store、ct.launch\nD. ct.launch、ct.load、ct.store",
+    "answer": "D",
+    "explanation": "ct.launch 由主机发起执行，ct.load 从全局数组读取 tile，ct.store 将结果写回。",
+    "pages": [
+      389,
+      390
+    ]
+  },
+  {
+    "id": "H14",
+    "query": "【单选】LayerNorm 只沿单个样本的最后一维进行，输入向量为 [1,3]，方差按两个元素的均方偏差计算，设 ε=0，仿射参数 γ=[2,3]、β=[1,−1]。输出 y=γ⊙((x−μ)/σ)+β 是什么？\nA. [−1,1]\nB. [−2,3]\nC. [−1,2]\nD. [3,2]",
+    "answer": "C",
+    "explanation": "均值为 2，标准差为 1，归一化得到 [−1,1]。再逐元素乘以 γ 并加 β 得 [−1,2]。",
+    "pages": [
+      354,
+      355
+    ]
+  },
+  {
+    "id": "H15",
+    "query": "【单选】在无栈 SIMT 收敛屏障模型中，BPM=11010110，当前已到达的 Barrier State=01000110。位序完全一致，1 表示对应线程参与或已到达。没有线程退出，仍需等待的参与线程掩码是什么？\nA. 10010000\nB. 11010110\nC. 00101001\nD. 01000110",
+    "answer": "A",
+    "explanation": "只保留 BPM 中尚未到达的位，11010110 与 01000110 的按位取反值做按位与得到 10010000。",
+    "pages": [
+      412,
+      417
+    ]
+  },
+  {
+    "id": "H16",
+    "query": "【多选】同一 warp 内多个线程竞争初值为 0 的锁，调用 atomicCAS(&lock,0,1)，返回非零的线程继续自旋。假设没有其他线程访问锁，在首次竞争全部完成前不释放。关于首次竞争和之后的进展，哪些判断成立？\nA. atomicCAS 成功时返回刚写入的新值 1\nB. 首次竞争中只有一个线程的 atomicCAS 返回 0\nC. 若调度器能切换到持锁路径，持锁线程有机会执行释放操作\nD. 若硬件始终只执行等待路径，持锁线程可能永远没有机会释放锁",
+    "answer": "BCD",
+    "explanation": "比较交换返回旧值，唯一成功者读到 0。原子性不保证调度进展，若等待者持续占据执行路径，持锁者可能无法推进。",
+    "pages": [
+      408,
+      409,
+      416
+    ]
+  },
+  {
+    "id": "H17",
+    "query": "【单选】A warp executes a predicated instruction @P R = R + 3 with all lanes active before predication. In one lane, P is false and R initially holds 11. No other instruction writes R. What does that lane observe afterward?\nA. 14\nB. 11\nC. 0\nD. An undefined value because the other lanes may update R",
+    "answer": "B",
+    "explanation": "谓词为假的 lane 不提交这次寄存器更新，本线程的 R 保留原值 11。",
+    "pages": [
+      582,
+      583
+    ]
+  },
+  {
+    "id": "H18",
+    "query": "【单选】RegLess 研究方案通过小型操作数暂存缓冲区（OSB）降低大容量寄存器文件的开销。下列哪种软硬件分工符合其设计？\nA. 编译器只指定线程块数，OSB 负责存放所有 warp 的完整指令流\nB. 每个线程在启动时永久预留全生命周期的全部 OSB 槽位\nC. 硬件只根据光栅化结果判断寄存器何时释放\nD. 编译器标注计算区域和操作数的使用时机，硬件按需调入并在使用结束后回收空间",
+    "answer": "D",
+    "explanation": "RegLess 依靠编译期的数据流和生命周期分析，让硬件动态暂存即将使用的操作数。",
+    "pages": [
+      660,
+      661
+    ]
+  },
+  {
+    "id": "H19",
+    "query": "【多选】在包含 L2 分片、内存访问调度器（FB）和光栅操作单元（ROP）的 GPU 内存分区中，哪些功能对应关系正确？\nA. L2 可以缓存图形数据和通用计算数据\nB. FB 可以通过调整读写请求的顺序降低 DRAM 访问开销\nC. ROP 专门负责维护每个 warp 的分支重汇合栈\nD. ROP 可执行图形表面的 alpha 混合",
+    "answer": "ABD",
+    "explanation": "L2 服务多类数据，FB 调度存储请求，ROP 支持像素混合。分支重汇合属于 SIMT 控制流管理。",
+    "pages": [
+      700,
+      701
+    ]
+  },
+  {
+    "id": "H20",
+    "query": "【单选】某 L1 允许按地址空间选择写策略。流 S 只在核函数结束前顺序写出一个大数组，此后不再读取。流 T 是很快会被同一线程再次读取的寄存器溢出数据。若目标是减少 S 的无效占用并利用 T 的时间局部性，哪种组合最合适？\nA. S 与 T 均写回并写分配\nB. S 写回并写分配，T 写穿透且不写分配\nC. S 写穿透且不写分配，T 写回并写分配\nD. S 与 T 均写穿透且不写分配",
+    "answer": "C",
+    "explanation": "流式输出缺乏近期复用，未命中时不分配可减少对其他缓存行的挤占。即将重读的溢出数据适合留在缓存内。",
+    "pages": [
+      692,
+      693
+    ]
+  }
+]

@@ -1,0 +1,335 @@
+[
+  {
+    "pattern": "图形流水线|光栅化|rasterization|vertex processing|图元",
+    "text": "图形流水线先对顶点做坐标变换，再把顶点组装成图元并裁剪。光栅化把图元覆盖区域转成候选片段，片段着色计算颜色，最后经测试、混合等像素操作更新帧缓冲。片段可能被丢弃。",
+    "pages": [
+      7,
+      8,
+      9
+    ]
+  },
+  {
+    "pattern": "GPU架构|SIMT核|架构图|streaming multiprocessor|流式多处理器",
+    "text": "GPU 由多个 SIMT 核组成，核通过片上互连访问内存分区。一个普通线程块整体驻留在一个 SM 上，一个 SM 可容纳多个块。块内线程分成 warp，调度器从就绪 warp 中选择指令。",
+    "pages": [
+      21,
+      34,
+      102,
+      700
+    ]
+  },
+  {
+    "pattern": "编译|\\b(?:nvcc|ptx|sass|nvvm|ptxas)\\b",
+    "text": "NVCC 驱动主机与设备代码的分离编译。设备端从 CUDA C 经 NVVM IR 生成虚拟指令 PTX，再由 ptxas 生成面向具体 GPU 的机器码 SASS。缺少匹配机器码时，驱动可从随附 PTX 即时编译。",
+    "pages": [
+      23,
+      24,
+      25
+    ]
+  },
+  {
+    "pattern": "指令流水线|取指|译码|指令缓冲|i-buffer|instruction buffer",
+    "text": "PC 指向待取指令，取指访问指令缓存，译码后进指令缓冲。调度器检查依赖和执行资源，发射就绪指令。操作数收集器协调寄存器读取，执行单元完成运算或访存，再写回结果并解除依赖。",
+    "pages": [
+      34,
+      37,
+      38,
+      42,
+      43
+    ]
+  },
+  {
+    "pattern": "Tensor\\s*Core|\\bwmma\\b|mma_sync|矩阵乘加|fragment",
+    "text": "WMMA 由整个 warp 协作完成 D=A×B+C，A 为 m×k，B 为 k×n，C、D 为 m×n。fragment 分布在线程间。协作装载、乘加和存储要求参加线程按规定一致调用，检查布局、对齐和步长。",
+    "pages": [
+      46,
+      48,
+      50,
+      51,
+      52
+    ]
+  },
+  {
+    "pattern": "cudaMalloc\\b|cudaFree\\b|cudaMemcpy\\b|显式拷贝",
+    "text": "cudaMalloc 接收设备指针变量的地址和字节数，大小按元素数乘 sizeof(T)。cudaMemcpy 依次填目标、源、字节数、方向，须核对两端归属。检查返回的 cudaError_t，用 cudaFree 释放设备分配。",
+    "pages": [
+      77,
+      78,
+      79
+    ]
+  },
+  {
+    "pattern": "统一内存|unified memory|cudaMallocManaged|cudaMemAdvise|cudaMemPrefetchAsync",
+    "text": "统一内存让主机与设备共用指针，物理页仍可能迁移。cudaMemPrefetchAsync 提前请求把页移到目标处理器，cudaMemAdvise 提供只读倾向、首选位置或访问者提示。主机读取计算结果前须等待设备完成。",
+    "pages": [
+      79,
+      216,
+      217,
+      218,
+      219
+    ]
+  },
+  {
+    "pattern": "threadIdx|blockIdx|blockDim|二维索引|线程索引|gridDim",
+    "text": "一维全局索引为 blockIdx.x×blockDim.x+threadIdx.x。二维分别算列和行，行主序偏移为行号×宽度+列号。网格的两维分别向上取整，尾块按行列判界。块内线性编号沿 x 最快递增。",
+    "pages": [
+      90,
+      93,
+      95,
+      138
+    ]
+  },
+  {
+    "pattern": "占用率|occupancy|驻留|resident blocks|warps per",
+    "text": "一个块的线程数 B 为各维乘积，占用 ceil(B/32) 个 warp，尾部空位不能跨块拼接。每 SM 驻留块数取块、线程、warp、寄存器及共享内存各项容量约束的最小整数。占用率按驻留 warp 数除以硬件上限。",
+    "pages": [
+      102,
+      103,
+      104,
+      127
+    ]
+  },
+  {
+    "pattern": "分块矩阵|矩阵乘法|tiled matrix|__syncthreads",
+    "text": "T×T 分块矩阵乘沿公共维 K 循环 ceil(K/T) 轮。两片 FP32 输入占 8T² 字节。越界加载补零，写回只写有效元素。每轮加载后同步确保数据齐全，计算后再同步防止下一轮覆盖仍在读取的数据。",
+    "pages": [
+      122,
+      125,
+      127,
+      132,
+      134
+    ]
+  },
+  {
+    "pattern": "分支发散|分支分歧|branch divergence|control divergence",
+    "text": "判断发散须先按 x、y、z 顺序线性化块内线程，再按每 32 个线程划分 warp。仅同一 warp 内活跃线程选择不同分支才构成分支发散。每个 warp 内选择一致时，相邻 warp 的路径可以不同。",
+    "pages": [
+      138,
+      140,
+      141,
+      143
+    ]
+  },
+  {
+    "pattern": "合并访存|访存合并|coalesc|扇区|sector",
+    "text": "分析同一条访存指令中活跃线程触及的不同对齐区段。连续字节从 a 到 b、段长 S 时，段数为 floor(b/S)−floor(a/S)+1。起点错位可能多占一段。稀疏访问应实际去重，不能把空洞计入。",
+    "pages": [
+      152,
+      153,
+      155,
+      682
+    ]
+  },
+  {
+    "pattern": "卷积|convolution|\\bhalo\\b|ghost cells",
+    "text": "步长为 1、无膨胀的卷积核边长 K，内部输出块边长 T，则输入块边长 T+K−1。二维朴素读 T²K² 次，理想分块读 (T+K−1)² 次。halo 包含相邻块共享的真实数据，越界点按题设处理。",
+    "pages": [
+      160,
+      165,
+      168,
+      174,
+      179
+    ]
+  },
+  {
+    "pattern": "IEEE|次正规|非规格化|浮点格式|NaN|denormal",
+    "text": "FP32 的符号、指数、尾数字段分别为 1、8、23 位，FP64 为 1、11、52 位。正规数隐含首位 1。指数全零时尾数为零表示有符号零，否则为次正规数。指数全一时尾数为零表示无穷，否则为 NaN。",
+    "pages": [
+      182,
+      183,
+      186,
+      187,
+      188
+    ]
+  },
+  {
+    "pattern": "舍入|浮点误差|归约|rounding|reduction|数值稳定",
+    "text": "ULP 表示某量级相邻浮点数的间距。大小相差悬殊的数相加时，较小数的有效位可能被舍去。浮点加法通常不满足结合律，树形归约改变求和顺序，结果可能和串行求和不同，比较时要结合尺度及误差容限。",
+    "pages": [
+      188,
+      190,
+      191,
+      193
+    ]
+  },
+  {
+    "pattern": "锁页|页锁定|pinned memory|cudaHostAlloc|\\bDMA\\b",
+    "text": "DMA 在主机内存与设备间传输，主机物理页需保持稳定。普通分页内存可能先经临时锁页缓冲区。用 cudaHostAlloc 分配锁页内存，cudaFreeHost 释放。过量锁页会减少操作系统可调度的内存。",
+    "pages": [
+      200,
+      202,
+      204,
+      205
+    ]
+  },
+  {
+    "pattern": "多流|CUDA streams?|cudaStream|cudaMemcpyAsync|传输重叠",
+    "text": "同一 CUDA 流内按序执行，独立流之间可重叠。主机与设备间异步传输通常用锁页内存，还需拷贝引擎及合适的提交顺序。复用缓冲区前需确认操作完成，等待指定流与等待整个设备的范围不同。",
+    "pages": [
+      208,
+      209,
+      213,
+      214,
+      215
+    ]
+  },
+  {
+    "pattern": "OpenCL|NDRange|work.group|work.item",
+    "text": "OpenCL 的 NDRange、work-group、work-item 分别对应 CUDA 的网格、线程块、线程。local 内存供同一工作组共享，private 属于单个工作项。get_global_id 返回某一维的全局工作项编号。",
+    "pages": [
+      260,
+      262,
+      265
+    ]
+  },
+  {
+    "pattern": "OpenMP|OpenACC|parallel for|parallel loop",
+    "text": "OpenACC 用指令描述设备并行区域、循环分工和数据移动。OpenMP 的 parallel 建立线程团队，for 分配循环迭代，private 给线程独立副本，critical 规定互斥，single 让一个线程执行指定区域。",
+    "pages": [
+      275,
+      281,
+      288,
+      289,
+      290
+    ]
+  },
+  {
+    "pattern": "多卡|多GPU|cudaSetDevice|peer access|cudaMemcpyPeer",
+    "text": "cudaSetDevice 为当前主机线程选择设备，分配显存、建流和发射内核都要核对设备归属。跨卡显式复制和内核直接访问对端显存是两种机制。对端访问能力应按方向查询，再为需要访问的方向启用权限。",
+    "pages": [
+      293,
+      295,
+      297,
+      299
+    ]
+  },
+  {
+    "pattern": "Triton|program_id|tl\\.arange|tl\\.load",
+    "text": "一个 Triton program 处理一组元素。用 program_id 乘块长得到块起点，加 tl.arange 形成向量偏移。网格按元素数除块长向上取整，最后一块的加载、写回均须掩码保护，避免越界。",
+    "pages": [
+      337,
+      338,
+      339,
+      370
+    ]
+  },
+  {
+    "pattern": "softmax|归一化指数",
+    "text": "按行做稳定 Softmax 时，先减行最大值，再求指数并除以指数和。补齐到块长的无效列在求最大值前填负无穷，使其指数为零，写回用有效列掩码。融合实现可减少中间张量在显存中的反复读写。",
+    "pages": [
+      340,
+      341,
+      342,
+      344
+    ]
+  },
+  {
+    "pattern": "FlashAttention|fused attention|注意力机制",
+    "text": "注意力计算为 softmax(QKᵀ/√d)V。分块读取键和值，逐块更新每行最大值、指数和及输出累加量。行最大值变化时要重缩放旧累加量。避免将完整注意力矩阵写回显存，反向可重算局部中间量。",
+    "pages": [
+      356,
+      357,
+      358,
+      359
+    ]
+  },
+  {
+    "pattern": "后支配|支配树|控制流图|\\bCFG\\b|post.dominator|IPDOM",
+    "text": "基本块从程序入口、跳转目标或跳转后的指令开始。支配关系检查从入口到目标的所有路径，后支配则检查从目标到出口的所有路径。直接后支配点是最近的严格后支配点，经典 SIMT 栈常用它作重汇聚位置。",
+    "pages": [
+      396,
+      397,
+      399,
+      401,
+      402
+    ]
+  },
+  {
+    "pattern": "SIMT\\s*(?:栈|堆栈|stack)|重汇聚|reconvergence|活跃掩码",
+    "text": "经典 SIMT 栈保存待执行路径的 PC、重汇聚 PC 和活跃掩码。发散时用原掩码分别与谓词及其反值相交，空路径跳过。执行到重汇聚点后切换剩余路径，所有相应路径完成再恢复汇合掩码，位序按题设。",
+    "pages": [
+      39,
+      40,
+      403,
+      404,
+      405
+    ]
+  },
+  {
+    "pattern": "死锁|自旋锁|atomicCAS|spin lock|独立线程调度",
+    "text": "atomicCAS 返回修改前的旧值。若传统栈式 SIMT 一直运行抢锁失败的自旋路径，已持锁的线程便无法执行解锁。独立线程调度允许不同子组推进，但共享数据交换仍须正确同步，不能假设所有线程始终锁步。",
+    "pages": [
+      406,
+      408,
+      409,
+      419,
+      420
+    ]
+  },
+  {
+    "pattern": "记分板|计分板|scoreboard|\\b(?:RAW|WAR|WAW)\\b",
+    "text": "RAW 是后指令读前指令待写的值，WAW 是两次写必须维持次序，WAR 是后写不能覆盖前指令尚未读出的旧值。记分板跟踪待写寄存器，写回时清除相应依赖。若操作数延迟读取，还需单独防止 WAR。",
+    "pages": [
+      439,
+      441,
+      442,
+      444,
+      479
+    ]
+  },
+  {
+    "pattern": "操作数收集器|operand collector|错位布局|\\bSBR\\b",
+    "text": "单端口寄存器 bank 同周期只能处理一次请求，收集器可缓存已读出的操作数，交错处理多条指令。课件四 bank 错位映射为 (寄存器号+warp号) mod 4，可分散跨 warp 同号访问，同一 warp 内相差 4 的编号仍冲突。",
+    "pages": [
+      453,
+      455,
+      464,
+      470,
+      472
+    ]
+  },
+  {
+    "pattern": "共享内存|shared memory|bank\\s*(?:冲突|conflict)|存储体冲突",
+    "text": "共享内存由线程块显式管理。按题给 bank 字宽和数量 B，将字地址对 B 取模。同一 warp 指令中多个不同字争用同一单端口 bank 需要分次服务，读取完全相同的字可广播。写同址还需判断数据竞争。",
+    "pages": [
+      64,
+      666,
+      670,
+      671,
+      675
+    ]
+  },
+  {
+    "pattern": "缓存未命中|cache miss|待处理请求|\\b(?:MSHR|PRT)\\b",
+    "text": "L1 读请求先合并并查标签。未命中时由待处理请求表记录等待者，访问同一缓存块的请求可合并。经过地址翻译向下层发出请求，数据返回后定位表项、填充并唤醒对应请求，表项耗尽时会限制并发。",
+    "pages": [
+      681,
+      684,
+      685,
+      689,
+      691
+    ]
+  },
+  {
+    "pattern": "内存分区|memory partition|\\bROP\\b|L2缓存|片上互连",
+    "text": "地址交错把请求路由到不同内存分区。课件示例的分区包含 L2 分片、访存调度器和光栅操作单元 ROP。ROP 可协助处理原子更新与归约。多个线程对同一位置做读改写时，普通的分离读写可能丢失更新。",
+    "pages": [
+      699,
+      700,
+      702,
+      704,
+      705
+    ]
+  },
+  {
+    "pattern": "行缓冲|行激活|预充电|row buffer|DRAM调度",
+    "text": "DRAM 的各 bank 有自己的行缓冲。目标行已打开时可以直接访问列，同一 bank 切换到另一行通常要先预充电再激活。调度器可优先处理命中打开行的请求，也可交错不同 bank 的操作以提高吞吐量。",
+    "pages": [
+      706,
+      707,
+      708,
+      709,
+      710
+    ]
+  }
+]

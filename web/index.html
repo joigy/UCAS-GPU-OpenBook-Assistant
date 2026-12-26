@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' blob:; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>GPU 架构与编程 · 本地答题助手</title>
+<style>
+:root{--ink:#142e3d;--muted:#55697a;--line:#d8e1e6;--green:#006d5c;--mint:#e3f4ee;--warning:#954c0d;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f7f8;font:16px/1.65 system-ui,sans-serif;overflow-wrap:anywhere}
+button,textarea{font:inherit;color:inherit}
+button,a{cursor:pointer;color:var(--green);background:none;border:0;padding:0;text-decoration:none}
+button:hover:not(:disabled),a:hover{text-decoration:underline;text-underline-offset:4px}
+button:disabled{color:#818e98;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible+span{outline:3px solid #56ac98;outline-offset:2px}
+[hidden],.print{display:none!important}
+h1,h2,p,pre{margin:0}
+h1,h2{font-size:19px;line-height:1.45}
+small,.sub,#state,.tools,#filters{color:var(--muted);font-size:14px}
+.bar{background:white;border-bottom:1px solid var(--line)}
+.wrap{max-width:1260px;margin:auto;padding:0 36px}
+.row{display:flex;align-items:center;gap:14px}
+.spread{justify-content:space-between}
+.top{min-height:78px}
+.brand svg{width:39px;height:39px;flex-shrink:0}
+nav{font-size:14px}
+nav a{font-weight:600;border-left:1px solid var(--line);padding-left:16px}
+#health{display:flex;align-items:center;gap:8px;color:var(--muted)}
+#health:before{content:"";width:8px;height:8px;border-radius:50%;background:#9ba6af}
+#health[data-ok=true]:before{background:#00996f;box-shadow:0 0 0 4px var(--mint)}
+#health[data-ok=false]:before{background:#df781e}
+main.wrap{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(340px,1fr);gap:26px;padding-top:32px;padding-bottom:60px;align-items:start}
+.panel{min-width:0;background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 7px #10283004;padding:23px 25px}
+.modes{display:flex;gap:26px;border-bottom:1px solid var(--line)}
+.modes label{position:relative;cursor:pointer}
+.modes input{position:absolute;opacity:0;inset:0;width:100%;cursor:pointer;margin:0}
+.modes span{display:block;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;padding:0 1px 12px;margin-bottom:-1px}
+.modes input:checked+span{border-color:var(--green);color:var(--green)}
+#hint{margin:13px 0 16px}
+textarea{width:100%;min-height:140px;height:clamp(170px,23vh,270px);resize:vertical;display:block;border-radius:10px;padding:15px 16px;tab-size:4;border:1px solid #bbcbd3;background:#fcfdfd;outline:0;font:16px/1.7 var(--mono)}
+textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--mint);background:white}
+textarea::placeholder{color:#748496}
+.actions{margin-top:17px}
+.actions small{font-size:13px;font-variant-numeric:tabular-nums}
+.primary{min-height:44px;padding:9px 21px;border-radius:8px;font-weight:600;background:var(--green);color:white}
+.primary:hover:not(:disabled){background:#00594c;text-decoration:none}
+.primary:disabled{background:#dae6e6;color:#50696b}
+#stop{color:#9d4227;background:#fff1ea}
+#stop:hover{background:#ffe1d3}
+#examples,#response{margin-top:22px}
+#examples{padding:0 5px}
+#examples h2{font-size:15px;color:var(--muted);margin-bottom:5px}
+#examples button{display:flex;justify-content:space-between;gap:10px;padding:13px 0;text-align:left;border-bottom:1px solid var(--line);width:100%;font-size:15px}
+#examples button:after{content:"↖";font-weight:600}
+#response,aside{scroll-margin-top:16px}
+#state{margin:8px 0;display:flex;gap:8px;align-items:center}
+#state.busy:before{content:"";flex:none;width:11px;height:11px;border-radius:50%;border:2px solid #b4dcd1;border-top-color:var(--green);animation:turn 1s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#state.busy:before{animation:none}}
+#answer{line-height:1.88;white-space:pre-wrap}
+#answer strong{color:#075648}
+#answer pre{margin:10px 0;padding:14px;background:#edf3f5;border-radius:8px;overflow-x:auto;max-width:100%;font:14px/1.7 var(--mono);tab-size:4}
+#answer code{font:0.91em var(--mono);background:#edf3f5;border-radius:4px;padding:2px 4px}
+#error,#caution,#changed{background:#fff5e8;color:var(--warning);padding:10px 13px;border-radius:8px;font-size:14px;margin:12px 0}
+#jump{display:inline-block;margin-top:8px;font-size:14px}
+#library{padding-top:9px}
+.stat{border-bottom:1px solid var(--line);padding:16px 0;font-size:15px}
+.stat b{font-size:21px;letter-spacing:.02em;font-weight:600;font-variant-numeric:tabular-nums}
+.stat small{font-size:14px;font-weight:400}
+.note{margin-top:17px;font-size:14px;color:var(--muted)}
+#filters{gap:7px;margin:16px 0}
+#filters button{padding:5px 11px;border-radius:7px;color:var(--muted)}
+#filters button[aria-pressed=true]{background:var(--mint);color:var(--green);font-weight:600}
+.source{padding:16px 0;border-top:1px solid var(--line)}
+.source:last-child{padding-bottom:0}
+.source .row{gap:8px;font-size:13px;flex-wrap:wrap;margin-bottom:6px}
+.kind{color:#405d89;font-weight:600}
+.course .kind{color:var(--green)}
+.source mark{border-radius:4px;color:var(--warning);background:#fff0d9;padding:1px 5px}
+.source a{margin-left:auto;font-weight:600}
+.source h3{margin:0 0 5px;font-size:15px;line-height:1.6}
+.source p{font-size:14px;color:#415664;white-space:pre-wrap;tab-size:4}
+.source p.short{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.source button{margin-top:6px;font-size:13px}
+#system{font-size:13px;color:var(--muted);padding:15px 0 0;margin-top:20px;border-top:1px solid var(--line)}
+#system button{flex-shrink:0}
+@media(max-width:910px){
+ .wrap{padding:0 20px}main.wrap{gap:16px;grid-template-columns:minmax(0,1.3fr) minmax(290px,1fr)}
+ .panel{padding:19px}.modes{gap:17px}#keys{display:none}
+}
+@media(max-width:740px){
+ main.wrap{grid-template-columns:minmax(0,1fr);padding:16px 13px 50px}
+ .top{min-height:0;flex-wrap:wrap;gap:9px;padding:14px 18px}
+ nav.row{width:100%;justify-content:space-between;font-size:13px;gap:5px;flex-wrap:wrap}nav a{border:0;padding-left:0}
+ .brand svg{width:32px;height:32px}.brand{gap:10px}.brand h1{font-size:17px}
+ .panel{padding:16px}.modes{justify-content:space-between;gap:5px;font-size:15px}
+ .primary{padding:9px 15px}.tools,.actions{gap:10px}.actions{margin-top:12px}
+ textarea{padding:12px}#response,#examples{margin-top:16px}
+}
+@media print{
+ @page{margin:15mm}
+ body{background:white;color:#000;font-size:11pt}
+ .bar,form,#changed,#examples,.tools,#filters,#system,#jump,#back,#library,.source button,.source a,#state.busy:before{display:none!important}
+ main.wrap,.panel:not(form):not([hidden]),.print:not([hidden]){display:block!important;border:none;box-shadow:none;padding:0;margin:0}
+ #printed{white-space:pre-wrap;font:10pt/1.5 var(--mono);margin:8px 0 12px}
+ #answer pre,.source p.short{display:block;white-space:pre-wrap;overflow:visible}
+ #answer{line-height:1.6}#evidence{margin-top:16px}
+ .source{padding:5px 0}.source h3{margin:0}.source .row{margin-bottom:0}
+ .source p.short{display:none}h2,h3{break-after:avoid}
+}
+</style>
+<link rel="stylesheet" href="/scan.css">
+</head>
+<body>
+<header class="bar">
+ <div class="wrap row spread top">
+  <div class="row brand">
+   <svg viewBox="0 0 40 40" aria-hidden="true" fill="none">
+    <rect width="40" height="40" rx="10" fill="#006d5c"/>
+    <path stroke="#bdebd8" stroke-width="2" d="M14 7v26M20 7v26M26 7v26M7 14h26M7 20h26M7 26h26"/>
+    <rect x="11" y="11" width="18" height="18" rx="3" stroke="white" stroke-width="2" fill="#006d5c"/>
+    <path fill="white" d="M16 16h8v8h-8z"/>
+   </svg>
+   <h1>GPU 架构与编程 <small>· 本地答题助手</small></h1>
+  </div>
+  <nav class="row"><span id="health" role="status">检查本机服务</span><a href="/calculator" target="_blank" rel="noopener">计算核对 ↗</a><a href="/exams" target="_blank" rel="noopener">导入题库 ↗</a></nav>
+ </div>
+</header>
+<main class="wrap">
+ <div>
+  <form id="ask" class="panel">
+   <div class="modes" role="radiogroup" aria-label="答题方式">
+    <label><input type="radio" name="mode" value="auto" checked><span>题库优先</span></label>
+    <label><input type="radio" name="mode" value="study"><span>独立答题</span></label>
+    <label><input type="radio" name="mode" value="search"><span>仅查资料</span></label>
+   </div>
+   <p id="hint" class="sub">输入题号（如 NV01、CA01）或完整选择题。请注明单选或多选。</p>
+   <div class="photo-tools row" id="photoTools">
+    <button type="button" id="cameraOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l1.7-3h6.6L17 7h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>拍照识题</button>
+    <button type="button" id="imageOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 18 5-5 3 3 5-6 4 5"/></svg>导入图片</button>
+    <input id="imageFile" type="file" accept="image/png,image/jpeg,image/heic,image/heif,image/webp,image/tiff,image/avif,.heic,.heif" hidden>
+    <small><span id="pasteKey">⌘ V</span> 粘贴或拖入图片 · 仅本机识别</small>
+    <button type="button" id="scanExample" title="用样题测试并预热本机识别">试扫样题</button>
+   </div>
+   <div id="scanMobile"></div>
+   <div id="scanNotice" class="row spread" hidden>
+    <span role="status" id="scanMessage"></span>
+    <button id="scanCancel" type="button" hidden>取消</button>
+    <button id="scanUndo" type="button" hidden>撤销填入</button>
+   </div>
+   <textarea id="query" aria-label="题目或检索内容" aria-describedby="hint scanMessage" spellcheck="false" placeholder="粘贴完整题干、选项和代码，或输入知识点。&#10;标明单选或多选，如有共用材料请一并粘贴。"></textarea>
+   <div id="scanTokens" role="group" aria-label="点击数字或易混字符，在题框中选中对应位置" hidden></div>
+   <div class="row spread actions">
+    <div class="row tools"><small id="length">0 字</small><button id="clear" type="button">清空</button></div>
+    <div class="row"><small id="keys">Ctrl + Enter</small><button class="primary" id="submit" disabled>开始答题</button><button type="button" class="primary" id="stop" hidden>停止 · Esc</button></div>
+   </div>
+  </form>
+  <section id="examples">
+   <h2>试填一道选择题</h2>
+   <button type="button">【多选】两个互相独立的非默认 CUDA 流分别为 s 和 t。下列说法哪些成立？</button>
+   <button type="button" data-sample="NV01">NVIDIA · Thrust 执行空间</button>
+   <button type="button" data-sample="CA01">CANN · FP16 张量搬运</button>
+  </section>
+  <div class="print"><h2>GPU 架构与编程 · 题目</h2><p id="printed"></p></div>
+  <section id="response" class="panel" hidden>
+   <div class="row spread">
+    <h2 id="heading">参考答案</h2>
+    <div class="row tools"><button id="copy" hidden>复制答案</button><button id="print" hidden>打印</button></div>
+   </div>
+   <div id="changed" hidden>当前输入或模式已更改，以下仍为上次提交的结果。</div>
+   <div role="status" id="state"></div>
+   <div role="alert" id="error" hidden></div>
+   <div id="answer"></div>
+   <p class="note" id="advice" hidden></p>
+   <a id="jump" href="#evidence" hidden>查看依据 ↓</a>
+  </section>
+ </div>
+ <div id="side">
+ <div id="scanDesktop">
+  <section class="panel" id="scanner" aria-labelledby="scanTitle" hidden>
+   <div class="row spread">
+    <h2 id="scanTitle">试卷原图</h2>
+    <button type="button" id="scanClose" title="移除图片，保留题目文字">移除图片</button>
+   </div>
+   <div id="scanDock">
+    <div id="scanViewer">
+     <div class="row spread scan-opts">
+      <small>拖框识别一道题</small>
+      <div class="row">
+       <button type="button" id="scanRotate">旋转</button>
+       <button type="button" id="scanWhole" disabled>整图</button>
+       <button type="button" id="scanLarge">放大</button>
+      </div>
+     </div>
+     <div class="photo-frame">
+      <div id="canvasWrap">
+       <canvas id="scanCanvas" width="1" height="1" aria-label="题目原图，拖动框选后自动识别"></canvas>
+       <span id="scanBox" hidden></span>
+      </div>
+     </div>
+     <div class="row spread scan-opts">
+      <label><input type="checkbox" id="codeMode"> 代码精读</label>
+      <button type="button" id="scanAgain">重新识别</button>
+     </div>
+    </div>
+   </div>
+   <div id="scanResult" hidden>
+    <p id="scanWarning" hidden></p>
+    <div id="scanBlocks" hidden></div>
+    <div id="scanCompare" hidden>
+     <button type="button" id="compareButton" aria-expanded="false" aria-controls="comparison">对照相似题目</button>
+     <div id="comparison" aria-live="polite" hidden></div>
+    </div>
+    <div id="scanPending" hidden>
+     <pre id="scanDraft" tabindex="0"></pre>
+     <div class="row">
+      <button type="button" id="scanReplace" class="primary">替换题目</button>
+      <button type="button" id="scanAppend">追加到末尾</button>
+     </div>
+    </div>
+    <details id="scanReview" name="scanCheck" hidden>
+     <summary id="reviewTitle">校对易错行</summary>
+     <div id="scanLines"></div>
+    </details>
+    <details id="scanOriginal" name="scanCheck">
+     <summary>查看原始识别文字</summary>
+     <pre id="scanRaw" tabindex="0"></pre>
+     <button type="button" id="scanUseRaw">选用原文</button>
+    </details>
+   </div>
+  </section>
+ </div>
+ <aside class="panel" id="evidence">
+  <div class="row spread"><h2 id="sourcesTitle">本地资料库</h2><a class="sub" id="back" href="#response" hidden>返回结果 ↑</a></div>
+  <div id="library">
+   <div class="row spread stat"><span>导入题库</span><b><span id="questions">—</span> <small>道</small></b></div>
+   <div class="row spread stat"><span>课程资料</span><b><span id="pages">—</span> <small>页</small></b></div>
+   <div class="row spread stat"><a href="/bank" target="_blank" rel="noopener">NVIDIA / CANN 选择题 ↗</a><b><span id="extension">—</span> <small>道</small></b></div>
+   <div class="row spread stat"><a href="/practice" target="_blank" rel="noopener">自编题练习 ↗</a><b>72 <small>道</small></b></div>
+   <p class="note" id="notice">查询后可展开原文，对照资料原文核实答案。标为「需辨析」的题目请特别核对选项和答案依据。</p>
+  </div>
+  <div id="filters" class="row" role="group" aria-label="按来源筛选" hidden>
+   <button data-kind="all">全部</button><button data-kind="exam">导入题</button><button data-kind="course">资料</button>
+  </div>
+  <div id="caution" hidden>检索结果中有需辨析的导入题，请核对题干、选项顺序和答案依据。</div>
+  <div id="sources"></div>
+  <div id="system" class="row spread"><span id="model">正在读取本机模型状态…</span><button id="check">刷新状态</button></div>
+ </aside>
+ </div>
+</main>
+<div id="imageDrop" hidden>松开图片，在本机识别题目</div>
+<dialog id="enlarged" aria-label="放大框选题目"></dialog>
+<dialog id="camera" aria-labelledby="cameraTitle">
+ <div class="row spread"><h2 id="cameraTitle">拍照识题</h2><button type="button" id="cameraClose">关闭</button></div>
+ <p class="sub" id="cameraHint" role="status">正在连接摄像头…</p>
+ <div id="cameraView" hidden><video id="cameraFeed" autoplay muted playsinline></video><span></span></div>
+ <div class="row spread" id="cameraActions">
+  <select id="cameraChoice" aria-label="选择摄像头" hidden></select>
+  <button type="button" id="cameraFile">改用图片</button>
+  <button type="button" id="shutter" class="primary" disabled>拍照并识别</button>
+ </div>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const query = $('query'), form = $('ask');
+const modes = {
+  auto: ['题库优先', $('hint').textContent, '开始答题'],
+  study: ['独立答题', '仅查资料、教材和技术资料，不读取题库答案。请提供完整题干和选项。', '独立答题'],
+  search: ['仅查资料', '查找题文、课程原页和技术资料，不生成答案。', '查找资料']
+};
+let pending = null, answer = '', items = [], route = '', mode = '';
+function node(tag, parent, text = '', cls = '') {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  el.className = cls;
+  parent.append(el);
+  return el;
+}
+function message(id, text) {
+  $(id).textContent = text;
+  $(id).hidden = !text;
+}
+async function statusCheck() {
+  $('check').disabled = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 7500);
+  try {
+    const res = await fetch('/api/status', {cache:'no-store', signal:controller.signal});
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    $('health').dataset.ok = String(data.ready);
+    if (data.hasOCR===false) {
+      $('photoTools').hidden=true;
+      $('query').placeholder='本机暂不提供 macOS Vision 识别。请粘贴题干、选项和共用材料。';
+    }
+    $('health').textContent = data.ready ? '本地模型就绪' : '本地模型未就绪';
+    $('questions').textContent = data.questions.toLocaleString('zh-CN');
+    $('extension').textContent = data.extension.toLocaleString('zh-CN');
+    $('pages').textContent = data.pages.toLocaleString('zh-CN');
+    $('model').textContent = [data.model, data.processor, data.embedding ? '向量索引可用' : '全文检索', !data.ready && '可尝试仅查资料'].filter(Boolean).join(' · ');
+  } catch {
+    $('health').dataset.ok = 'false';
+    $('health').textContent = '服务状态未知';
+    $('model').textContent = '未能连接本机服务，请确认服务已启动后刷新。';
+  } finally {
+    clearTimeout(timeout);
+    $('check').disabled = false;
+  }
+}
+function controls() {
+  const busy = !!pending;
+  $('submit').hidden = busy;
+  $('submit').disabled = busy || form.dataset.scanning === 'true' || !query.value.trim();
+  $('stop').hidden = !busy;
+  $('state').classList.toggle('busy', busy);
+  $('print').hidden = busy || !(answer || items.length);
+  $('copy').hidden = busy || !answer.trim();
+  $('length').textContent = query.value.length.toLocaleString('zh-CN') + ' 字';
+  $('examples').hidden = !!query.value || !$('response').hidden;
+  $('changed').hidden = $('response').hidden || (query.value.trim() === $('printed').textContent && mode === form.elements.mode.value);
+  $('hint').textContent = modes[form.elements.mode.value][1];
+  $('submit').textContent = modes[form.elements.mode.value][2];
+  form.dispatchEvent(new Event('exam-input'));
+}
+function filterSources(kind) {
+  for (const button of $('filters').children) button.setAttribute('aria-pressed', String(button.dataset.kind === kind));
+  for (const row of $('sources').children) row.hidden = kind !== 'all' && !row.classList.contains(kind);
+}
+function showSources(values) {
+  items = values;
+  const target = $('sources');
+  target.replaceChildren();
+  $('library').hidden = !!items.length;
+  $('sourcesTitle').textContent = items.length ? '资料来源' : '本地资料库';
+  $('jump').hidden = $('back').hidden = $('filters').hidden = !items.length;
+  $('caution').hidden = !items.some(v => v.review);
+  const exams = items.filter(v => v.kind === 'exam').length;
+  const counts = [items.length, exams, items.length - exams];
+  Array.from($('filters').children).forEach((b, i) => {
+    b.hidden = i > 0 && !counts[i];
+    b.textContent = ['全部', '题库', '资料'][i] + ' ' + counts[i];
+  });
+  items.forEach((value, index) => {
+    const row = node('article', target, '', 'source ' + value.kind);
+    const meta = node('div', row, '', 'row');
+    node('span', meta, (index + 1) + ' · ' + (value.bank ? '扩展题' : value.technical ? '技术资料' : value.kind === 'exam' ? '导入题' : '资料'), 'kind');
+    if (value.review) node('mark', meta, '需辨析');
+    if (value.url) {
+      try {
+        const url = new URL(value.url, location.href);
+        if (url.origin === location.origin && /^https?:$/.test(url.protocol)) {
+          const link = node('a', meta, '查看原页 ↗');
+          link.href = url.href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+        }
+      } catch { /* 无有效链接时仍展示文字 */ }
+    }
+    node('h3', row, value.label);
+    const text = node('p', row, value.text, 'short');
+    const toggle = node('button', row, '展开原文');
+    toggle.hidden = text.scrollHeight <= text.clientHeight + 1;
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.onclick = () => {
+      const short = text.classList.toggle('short');
+      toggle.textContent = short ? '展开原文' : '收起原文';
+      toggle.setAttribute('aria-expanded', String(!short));
+    };
+  });
+  filterSources('all');
+}
+const resize = new ResizeObserver(() => {
+  for (const text of $('sources').querySelectorAll('.short')) {
+    if (text.clientHeight) text.nextElementSibling.hidden = text.scrollHeight <= text.clientHeight + 1;
+  }
+});
+resize.observe($('sources'));
+// 文本节点保留题干中的 CUDA 比较符和模板参数，明确围栏内的代码可左右滚动。
+function renderAnswer() {
+  const fragment = document.createDocumentFragment();
+  const blocks = answer.split(/^```[^\n]*\n?/gm);
+  blocks.forEach((block,i) => {
+    if (i % 2) {
+      node('pre', fragment, block.replace(/\n$/, ''));
+      return;
+    }
+    for (const part of block.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g)) {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) node('strong', fragment, part.slice(2,-2));
+      else if (part.startsWith('`') && part.endsWith('`') && part.length > 2) node('code', fragment, part.slice(1,-1));
+      else fragment.append(document.createTextNode(part));
+    }
+  });
+  $('answer').replaceChildren(fragment);
+}
+function progress(text) {
+  $('state').textContent = [modes[mode][0], route, text].filter(Boolean).join(' · ');
+}
+function resetResults() {
+  route = answer = '';
+  $('printed').textContent = '';
+  $('answer').replaceChildren();
+  $('response').hidden = true;
+  $('copy').textContent = '复制答案';
+  message('error', '');
+  message('advice', '');
+  showSources([]);
+}
+function stop() {
+  if (!pending) return;
+  pending.abort();
+  pending = null;
+  progress('已停止');
+  controls();
+}
+async function ask(event) {
+  event.preventDefault();
+  if (pending || form.dataset.scanning === 'true' || !query.value.trim()) return;
+  resetResults();
+  const task = pending = new AbortController();
+  const input = query.value.trim();
+  mode = form.elements.mode.value;
+  $('printed').textContent = input;
+  $('response').hidden = false;
+  $('heading').textContent = mode === 'search' ? '检索结果' : '参考答案';
+  progress('正在检索本地资料…');
+  controls();
+  let done = false;
+  function receive(line) {
+    if (!line.trim() || done) return;
+    const entry = JSON.parse(line);
+    switch (entry.type) {
+      case 'sources':
+        route = entry.route.replace('原卷匹配','本机题库匹配').replace('课件','课程');
+        if (mode!=='search') {
+          if (route.startsWith('课程')) message('advice','模型推断可能漏选或算错，建议对照资料原页。计算题可用顶部「计算核对」复算。');
+          if (route==='本机公式核对') message('advice','以上结果由程序计算。请先核对题设条件、单位和输入参数。');
+        }
+        showSources(entry.items);
+        progress(mode === 'search' ? '正在整理结果…' : '正在作答…');
+        break;
+      case 'delta':
+        answer += entry.text;
+        renderAnswer();
+        break;
+      case 'error':
+        throw new Error(entry.text || '服务返回错误，请重试。');
+      case 'done':
+        done = true;
+        if (mode !== 'search' && route.startsWith('课程')) statusCheck();
+        progress(items.length ? '找到 ' + items.length + ' 条资料' : '未找到相关资料');
+        if (!answer.trim() && !items.length) message('error', '请检查题干，或换用更具体的关键词。');
+        break;
+    }
+  }
+  try {
+    const response = await fetch('/api/ask', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({query:input, mode}), signal:task.signal
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.text || data.error || '请求失败（HTTP ' + response.status + '）。');
+    }
+    const stream = response.body.getReader(), decoder = new TextDecoder();
+    let buffer = '';
+    while (!done) {
+      const chunk = await stream.read();
+      if (pending !== task) return;
+      buffer += decoder.decode(chunk.value, {stream:!chunk.done});
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      for (const line of lines) receive(line);
+      if (chunk.done) {
+        receive(buffer);
+        if (!done) throw new Error('连接提前结束，回答可能不完整，请重试。');
+      }
+    }
+  } catch (err) {
+    if (pending !== task) return;
+    progress('未完成');
+    message('error', err instanceof TypeError ? '无法连接本机服务，请检查服务状态并重试。' :
+      err instanceof SyntaxError ? '本机服务返回了无法解析的内容，请重试。' : err.message);
+  } finally {
+    if (pending === task) {
+      pending = null;
+      controls();
+    }
+  }
+}
+form.onsubmit = ask;
+form.oninput = controls;
+$('clear').onclick = () => {
+  form.dispatchEvent(new Event('clearinput'));
+  stop();
+  query.value = '';
+  resetResults();
+  controls();
+  query.focus();
+};
+$('stop').onclick = stop;
+$('check').onclick = statusCheck;
+$('print').onclick = () => window.print();
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(answer);
+    $('copy').textContent = '已复制';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents($('answer'));
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    $('copy').textContent = '已选中，请手动复制';
+  }
+};
+$('filters').onclick = e => { if (e.target.dataset.kind) filterSources(e.target.dataset.kind); };
+async function fillQuestion(id, study=false) {
+  if (!/^(?:NV|CA|TR)\d{2}$/.test(id) || pending || query.value.trim()) return;
+  try {
+    const res = await fetch('/api/question/' + id, {cache:'no-store'});
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    if (data.id !== id || !data.query || pending || query.value.trim()) return;
+    if (study) form.elements.mode.value='study';
+    query.value = data.query;
+    controls();
+    query.focus();
+  } catch {
+    $('hint').textContent='题文未加载，请刷新页面或从选择题库复制题文。';
+  }
+}
+$('examples').querySelectorAll('button').forEach((button,i) => {
+  button.onclick = () => {
+    if (button.dataset.sample) return fillQuestion(button.dataset.sample);
+    query.value = "【多选】两个互相独立的非默认 CUDA 流分别为 s 和 t。下列说法哪些成立？\nA. 同一流中顺序提交的普通内核按序执行\nB. 创建两条流后两个内核必然同时执行\nC. 仅等待 s 不能保证无关的 t 已完成\nD. 同一事件只能用于同一流内部的依赖";
+    controls();
+    query.focus();
+  };
+});
+if (/Mac|iPhone|iPad/.test(navigator.platform)) $('keys').textContent = '⌘ + Enter';
+document.addEventListener('keydown', e => {
+  if (e.isComposing || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+  if (e.key === 'Escape' && pending) stop();
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    form.requestSubmit();
+  }
+});
+controls();
+statusCheck();
+if (location.hash.startsWith('#study-')) fillQuestion(location.hash.slice(7),true);
+</script>
+<script src="/scan.js"></script>
+</body>
+</html>

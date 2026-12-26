@@ -1,0 +1,353 @@
+{
+  "01.02.02": {
+    "name": "NVIDIA CUDA C++ 01.02.02 · 执行空间",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/01.02-Execution-Spaces/01.02.02-Exercise-Annotate-Execution-Spaces.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "48b0e9a6280ed4d55cb16862e379cc0f5f0e2519"
+  },
+  "01.02.03": {
+    "name": "NVIDIA CUDA C++ 01.02.03 · 切换执行策略",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/01.02-Execution-Spaces/01.02.03-Exercise-Changing-Execution-Space.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "b31c406ef46a1fd256c21aea0d39108a73bb795e"
+  },
+  "01.02.04": {
+    "name": "NVIDIA CUDA C++ 01.02.04 · 中位数",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/01.02-Execution-Spaces/01.02.04-Exercise-Compute-Median-Temperature.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "56c826520415d055e53738380a0377a9f3e79cf6"
+  },
+  "01.03.02": {
+    "name": "NVIDIA CUDA C++ 01.03.02 · 方差与迭代器",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/01.03-Extending-Algorithms/01.03.02-Exercise-Computing-Variance.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "8358434068328f44c74df61966bcdc4f7317bce4"
+  },
+  "01.04.02": {
+    "name": "NVIDIA CUDA C++ 01.04.02 · 二维 mdspan",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/01.04-Vocabulary-Types/01.04.02-Exercise-mdspan.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "1a53f9432111d63ba77c72c0619ed0c6761538e2"
+  },
+  "01.05.02": {
+    "name": "NVIDIA CUDA C++ 01.05.02 · 分段求和",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/01.05-Serial-vs-Parallel/01.05.02-Exercise-Segmented-Sum-Optimization.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "741be970b59751bbdac3957fb000a26aac07318b"
+  },
+  "01.05.03": {
+    "name": "NVIDIA CUDA C++ 01.05.03 · 分段均值",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/01.05-Serial-vs-Parallel/01.05.03-Exercise-Segmented-Mean.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "84483c0cd425a002b633cf7a7cdad511a589c824"
+  },
+  "01.06.02": {
+    "name": "NVIDIA CUDA C++ 01.06.02 · 显式内存空间",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/01.06-Memory-Spaces/01.06.02-Exercise-Copy.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "dca6d4ce56ce2ff0651ac205f540b7315ee80427"
+  },
+  "02.02.02": {
+    "name": "NVIDIA CUDA C++ 02.02.02 · 计算与写盘重叠",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/02.02-Asynchrony/02.02.02-Exercise-Compute-IO-Overlap.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "014ef44dd092ad22fee4cc604d1fd1deec1491da"
+  },
+  "02.02.03": {
+    "name": "NVIDIA CUDA C++ 02.02.03 · Nsight Systems 时间线",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/02.02-Asynchrony/02.02.03-Exercise-Nsight.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "32ff2e2bf362c8591af72e19b5a31d17cd81e450"
+  },
+  "02.02.04": {
+    "name": "NVIDIA CUDA C++ 02.02.04 · NVTX 标注",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/02.02-Asynchrony/02.02.04-Exercise-NVTX.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "f2a5f4c4e6d48e62b176aa00286eb395710b9db3"
+  },
+  "02.03.02": {
+    "name": "NVIDIA CUDA C++ 02.03.02 · 流与异步拷贝",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/02.03-Streams/02.03.02-Exercise-Async-Copy.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "c996afb7f279a37278ae8091acb552d1c6da9f4f"
+  },
+  "02.04.02": {
+    "name": "NVIDIA CUDA C++ 02.04.02 · 锁页内存",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/02.04-Pinned-Memory/02.04.02-Exercise-Copy-Overlap.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "6e6130c49580f124438056e28ff6a6197b5d520d"
+  },
+  "03.02.02": {
+    "name": "NVIDIA CUDA C++ 03.02.02 · 单线程核函数",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/03.02-Kernels/03.02.02-Exercise-Symmetry.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "b227c0ded16aebc08937df19b2d18ae5c7891c38"
+  },
+  "03.02.03": {
+    "name": "NVIDIA CUDA C++ 03.02.03 · 按列并行",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/03.02-Kernels/03.02.03-Exercise-Row-Symmetry.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "43f7418e15b047e62e05e62d9bc102eb9afb930b"
+  },
+  "03.03.02": {
+    "name": "NVIDIA CUDA C++ 03.03.02 · 原子直方图",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/03.03-Atomics/03.03.02-Exercise-Fix-Histogram.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "0f2e9ec60b5764f523febad3f2d2ae7110738b2e"
+  },
+  "03.04.02": {
+    "name": "NVIDIA CUDA C++ 03.04.02 · 块内同步",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/03.04-Synchronization/03.04.02-Exercise-Histogram.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "721acf0699130be1ac86c9531fa1aae77054d36a"
+  },
+  "03.05.02": {
+    "name": "NVIDIA CUDA C++ 03.05.02 · 共享内存直方图",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/03.05-Shared-Memory/03.05.02-Exercise-Optimize-Histogram.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "e2ae1bf68db7b20128b74561d4d595b081c6e73f"
+  },
+  "03.06.02": {
+    "name": "NVIDIA CUDA C++ 03.06.02 · CUB 块直方图",
+    "url": "https://github.com/NVIDIA/accelerated-computing-hub/blob/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp/notebooks/03.06-Cooperative-Algorithms/03.06.02-Exercise-Cooperative-Histogram.ipynb",
+    "repo": "NVIDIA/accelerated-computing-hub",
+    "revision": "bb3d1dbc6bda28922afe3a4dfe56b75b23df7857",
+    "date": "2026-12-10",
+    "checked": "2026-12-26",
+    "blob": "dc6f5bf8480948862be829306763963b04545d79"
+  },
+  "camp-training_camp_task_1.md": {
+    "name": "CANN 模型营第 2 周作业 · TensorFlow 1.x",
+    "url": "https://github.com/Ascend/canncamp/blob/b33b49db87a205acfc78c628c3a4ed311ce7c93d/training_camp/task_1.md",
+    "repo": "Ascend/canncamp",
+    "revision": "b33b49db87a205acfc78c628c3a4ed311ce7c93d",
+    "date": "2023-02-15",
+    "checked": "2026-12-26",
+    "blob": "5e9c445b08f9661b39d46396238cc97cda48613d"
+  },
+  "camp-training_camp_task_3.md": {
+    "name": "CANN 模型营第 4 周作业 · 性能分析",
+    "url": "https://github.com/Ascend/canncamp/blob/b33b49db87a205acfc78c628c3a4ed311ce7c93d/training_camp/task_3.md",
+    "repo": "Ascend/canncamp",
+    "revision": "b33b49db87a205acfc78c628c3a4ed311ce7c93d",
+    "date": "2023-02-15",
+    "checked": "2026-12-26",
+    "blob": "b7296cc3d2018859686817d8d0589d926dea6a38"
+  },
+  "camp-operator_camp_README.md": {
+    "name": "CANN 算子营 · TIK 加法与 Softmax",
+    "url": "https://github.com/Ascend/canncamp/blob/b33b49db87a205acfc78c628c3a4ed311ce7c93d/operator_camp/README.md",
+    "repo": "Ascend/canncamp",
+    "revision": "b33b49db87a205acfc78c628c3a4ed311ce7c93d",
+    "date": "2023-02-15",
+    "checked": "2026-12-26",
+    "blob": "2ce0ef72d1dd2e23505340c984bc961e14909b64"
+  },
+  "camp-application-camp_README.md": {
+    "name": "CANN 应用营 · 黑白图像上色",
+    "url": "https://github.com/Ascend/canncamp/blob/b33b49db87a205acfc78c628c3a4ed311ce7c93d/application-camp/README.md",
+    "repo": "Ascend/canncamp",
+    "revision": "b33b49db87a205acfc78c628c3a4ed311ce7c93d",
+    "date": "2023-02-15",
+    "checked": "2026-12-26",
+    "blob": "9cfceda3e5e89499db536ca3e12c7a31038d023b"
+  },
+  "camp-answers": {
+    "name": "CANN 模型营 · 学员提交示例（非标准答案）",
+    "url": "https://github.com/Ascend/canncamp/blob/b33b49db87a205acfc78c628c3a4ed311ce7c93d/training_camp/task_1_hw38939615/task_1.md",
+    "repo": "Ascend/canncamp",
+    "revision": "b33b49db87a205acfc78c628c3a4ed311ce7c93d",
+    "date": "2023-02-15",
+    "checked": "2026-12-26",
+    "blob": "6f0c65d2d386712d6e6918a1d501efb338a78454"
+  },
+  "asc-npu": {
+    "name": "Ascend samples · TF 1.x 迁移示例",
+    "url": "https://github.com/Ascend/samples/blob/fc2aea93e48be8f8cee51d0c6c1b13a08155f83a/python/contrib/movie_recommendation/src/base_model.py",
+    "repo": "Ascend/samples",
+    "revision": "fc2aea93e48be8f8cee51d0c6c1b13a08155f83a",
+    "date": "2023-06-11",
+    "checked": "2026-12-26",
+    "blob": "8b7b1388ce16a73db559a067977c16098b8edc32"
+  },
+  "acl-course-1": {
+    "name": "AscendCL 概述与运行资源",
+    "url": "https://github.com/Ascend/samples/blob/fc2aea93e48be8f8cee51d0c6c1b13a08155f83a/growthpath/junior-level/1_overview_of_AscendCL/README_CN.md",
+    "repo": "Ascend/samples",
+    "revision": "fc2aea93e48be8f8cee51d0c6c1b13a08155f83a",
+    "date": "2023-06-11",
+    "checked": "2026-12-26",
+    "blob": "06a57a19ae654b43e26edc6d10f575396c663c03"
+  },
+  "acl-course-3": {
+    "name": "AscendCL 模型转换与 AIPP",
+    "url": "https://github.com/Ascend/samples/blob/fc2aea93e48be8f8cee51d0c6c1b13a08155f83a/growthpath/junior-level/3_model_conversion/README_CN.md",
+    "repo": "Ascend/samples",
+    "revision": "fc2aea93e48be8f8cee51d0c6c1b13a08155f83a",
+    "date": "2023-06-11",
+    "checked": "2026-12-26",
+    "blob": "a331b66fb9ee0ddb456028501a4c68bf1f3fcf57"
+  },
+  "acl-course-4": {
+    "name": "AscendCL 离线推理与内存管理",
+    "url": "https://github.com/Ascend/samples/blob/fc2aea93e48be8f8cee51d0c6c1b13a08155f83a/growthpath/junior-level/4_model_processing_module/README_CN.md",
+    "repo": "Ascend/samples",
+    "revision": "fc2aea93e48be8f8cee51d0c6c1b13a08155f83a",
+    "date": "2023-06-11",
+    "checked": "2026-12-26",
+    "blob": "10a0af0a9308146c6d86043fc058fb16cd23ebc5"
+  },
+  "acl-course-5": {
+    "name": "AscendCL DVPP 数据预处理",
+    "url": "https://github.com/Ascend/samples/blob/fc2aea93e48be8f8cee51d0c6c1b13a08155f83a/growthpath/junior-level/5_data_preprocessing_module/README_CN.md",
+    "repo": "Ascend/samples",
+    "revision": "fc2aea93e48be8f8cee51d0c6c1b13a08155f83a",
+    "date": "2023-06-11",
+    "checked": "2026-12-26",
+    "blob": "03e7ee5f6150e866a6dc2060fd05e2be654e2125"
+  },
+  "asc-async": {
+    "name": "AscendCL 主机与设备异步传输示例",
+    "url": "https://github.com/Ascend/samples/blob/fc2aea93e48be8f8cee51d0c6c1b13a08155f83a/cplusplus/level1_single_api/1_acl/2_memory_management/memcpy_host_device_async_cpp/src/memcpy_host_device.cpp",
+    "repo": "Ascend/samples",
+    "revision": "fc2aea93e48be8f8cee51d0c6c1b13a08155f83a",
+    "date": "2023-06-11",
+    "checked": "2026-12-26",
+    "blob": "8792b29dd6e06cea487187f0387589739b595766"
+  },
+  "asc-add": {
+    "name": "Ascend C 向量加法 · FP16 固定分块",
+    "url": "https://github.com/Ascend/samples/blob/fc2aea93e48be8f8cee51d0c6c1b13a08155f83a/cplusplus/level1_single_api/4_op_dev/6_ascendc_custom_op/kernel_invocation/Add/add_custom.cpp",
+    "repo": "Ascend/samples",
+    "revision": "fc2aea93e48be8f8cee51d0c6c1b13a08155f83a",
+    "date": "2023-06-11",
+    "checked": "2026-12-26",
+    "blob": "f57851b60e1e7037f7ada558e432538c2dc34b1d"
+  },
+  "asc-launch": {
+    "name": "Ascend C 向量加法 · 主机调用与 CPU 调试",
+    "url": "https://github.com/Ascend/samples/blob/fc2aea93e48be8f8cee51d0c6c1b13a08155f83a/cplusplus/level1_single_api/4_op_dev/6_ascendc_custom_op/kernel_invocation/Add/main.cpp",
+    "repo": "Ascend/samples",
+    "revision": "fc2aea93e48be8f8cee51d0c6c1b13a08155f83a",
+    "date": "2023-06-11",
+    "checked": "2026-12-26",
+    "blob": "372d20f5fb4db9cce40fe390bbfbd2070272d7e2"
+  },
+  "asc-tiling": {
+    "name": "AddCustom · Host 侧 Tiling 与算子注册",
+    "url": "https://github.com/Ascend/samples/blob/fc2aea93e48be8f8cee51d0c6c1b13a08155f83a/cplusplus/level1_single_api/4_op_dev/6_ascendc_custom_op/acl_invocation/op_dev/op_host/add_custom.cpp",
+    "repo": "Ascend/samples",
+    "revision": "fc2aea93e48be8f8cee51d0c6c1b13a08155f83a",
+    "date": "2023-06-11",
+    "checked": "2026-12-26",
+    "blob": "db5129acd1305b451d6166154060008d5bf8157a"
+  },
+  "asc-kernel": {
+    "name": "AddCustom · Kernel 侧分块与流水",
+    "url": "https://github.com/Ascend/samples/blob/fc2aea93e48be8f8cee51d0c6c1b13a08155f83a/cplusplus/level1_single_api/4_op_dev/6_ascendc_custom_op/acl_invocation/op_dev/op_kernel/add_custom.cpp",
+    "repo": "Ascend/samples",
+    "revision": "fc2aea93e48be8f8cee51d0c6c1b13a08155f83a",
+    "date": "2023-06-11",
+    "checked": "2026-12-26",
+    "blob": "bfe1fc8297fe0ba1eaab2e03fefbeb052d7bff9a"
+  },
+  "asc-note": {
+    "name": "Ascend C 算子示例 · 性能分析",
+    "url": "https://github.com/Ascend/samples/blob/fc2aea93e48be8f8cee51d0c6c1b13a08155f83a/cplusplus/level1_single_api/4_op_dev/6_ascendc_custom_op/kernel_invocation/readme.md",
+    "repo": "Ascend/samples",
+    "revision": "fc2aea93e48be8f8cee51d0c6c1b13a08155f83a",
+    "date": "2023-06-11",
+    "checked": "2026-12-26",
+    "blob": "59a9e96f5ca06bac065f2e8e79358628d7af1a68"
+  },
+  "asc-plug": {
+    "name": "Ascend op-plugin · Ascend C 整数加法核函数",
+    "url": "https://github.com/Ascend/op-plugin/blob/14affb1bd39e43902f7d480f1282bd3d2076f993/examples/cpp_extension_asc/csrc/add_custom.asc",
+    "repo": "Ascend/op-plugin",
+    "revision": "14affb1bd39e43902f7d480f1282bd3d2076f993",
+    "date": "2026-12-25",
+    "checked": "2026-12-26",
+    "blob": "cc72f13aa9fe059203880f96526acda6ea2803a7"
+  },
+  "asc-resapi": {
+    "name": "Ascend 开发参考 · TPipe、TQue 与 TBuf",
+    "url": "https://github.com/Ascend/agent-skills/blob/155ac37bd169ddb89479af528297cfb2237400aa/skills/ascendc-operator-code-gen/references/resource-management-api.md",
+    "repo": "Ascend/agent-skills",
+    "revision": "155ac37bd169ddb89479af528297cfb2237400aa",
+    "date": "2026-05-07",
+    "checked": "2026-12-26",
+    "blob": "45dffd1f5f5e8fd887853100ba63aafca3edb204"
+  },
+  "asc-mm": {
+    "name": "Ascend C 矩阵乘法样例",
+    "url": "https://github.com/Ascend/samples/blob/fc2aea93e48be8f8cee51d0c6c1b13a08155f83a/cplusplus/level1_single_api/4_op_dev/6_ascendc_custom_op/kernel_invocation/MatMul/matmul_custom.cpp",
+    "repo": "Ascend/samples",
+    "revision": "fc2aea93e48be8f8cee51d0c6c1b13a08155f83a",
+    "date": "2023-06-11",
+    "checked": "2026-12-26",
+    "blob": "5fcb16b0f43f24015bb29e3adef7e8e4ade21824"
+  },
+  "asc-pdoc": {
+    "name": "Ascend op-plugin · 自定义算子接入说明",
+    "url": "https://github.com/Ascend/op-plugin/blob/14affb1bd39e43902f7d480f1282bd3d2076f993/examples/cpp_extension_asc/README.md",
+    "repo": "Ascend/op-plugin",
+    "revision": "14affb1bd39e43902f7d480f1282bd3d2076f993",
+    "date": "2026-12-25",
+    "checked": "2026-12-26",
+    "blob": "00e366fc44e0104a6f71d0ce5256fb8bc081b1a6"
+  }
+}

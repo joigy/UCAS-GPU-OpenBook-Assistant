@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>GPU 架构与编程 · 自编题练习</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f8;color:#142e3d;font:16px/1.7 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1020px;margin:auto;padding:36px 22px}
+header,nav,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{margin-bottom:18px}
+h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:16px}
+small,.muted{color:#536776;font-size:14px}
+button,select{background:white;color:#006d5c;cursor:pointer;border:1px solid #cbdadf;padding:8px 12px;border-radius:8px;font:inherit;font-size:15px}
+button:disabled{opacity:.55;cursor:default}
+button:not(:disabled):hover{border-color:#006d5c}
+.primary{color:white;background:#006d5c;border-color:#006d5c}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #70bdaa;outline-offset:2px}
+.content{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}
+section,aside{min-width:0;background:white;padding:22px;border-radius:15px;border:1px solid #d8e1e6}
+#stem,.option span,#explanation,#fallback{white-space:pre-wrap;tab-size:4}
+#stem{margin:18px 0;font-weight:550}
+#stem,.option span{font-family:ui-monospace,monospace}
+.option{display:flex;gap:10px;border-radius:9px;border:1px solid #d8e1e6;padding:10px 13px;margin:10px 0;cursor:pointer}
+input{accent-color:#006d5c;width:17px;height:17px;flex:none;margin:5px 0}
+.option:has(input:checked:enabled),.good{background:#e3f4ee;border-color:#86c6b6;color:#075b4d}
+.option:has(input:disabled){cursor:default}
+.option.wrong,.wrong,#map button.wrong{background:#fff0e2;color:#93410a;border-color:#e7c299}
+#detail,#score{background:#edf7f4;border-radius:8px;padding:13px;margin:15px 0;color:#165345}
+#detail p{margin:5px 0;color:#193547}
+nav{border-top:1px solid #d8e1e6;margin-top:20px;padding-top:16px}
+progress{width:100%;height:9px;accent-color:#006d5c;display:block;margin:10px 0 18px}
+#map{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:16px}
+#map button{padding:5px 0;font-size:14px;font-weight:550}
+#map button[aria-current=true]{outline:2px solid #006d5c;outline-offset:1px}
+#map .selected{background:#e4edf6;color:#294e74}
+aside .primary{width:100%;margin-top:16px}
+#fallback{width:100%;min-height:10em;margin-top:10px}
+@media(max-width:760px){
+ main{padding:16px 12px}h1{font-size:19px}.content{grid-template-columns:minmax(0,1fr)}
+ section,aside{padding:15px}button,select{padding:8px 10px;font-size:14px}
+ nav{gap:5px}#map{grid-template-columns:repeat(7,1fr)}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <h1>GPU 架构与编程 <small>· 自编题练习</small></h1>
+ <select id="paper" aria-label="选择试卷"><option value="0">练习一 · 32 题</option><option value="1">练习二 · 20 题</option><option value="2">练习三 · 20 题</option></select>
+</header>
+<div class="content">
+ <section>
+  <div class="row"><h2 id="number"></h2><button id="copy">复制完整题文</button></div>
+  <textarea id="fallback" aria-label="可手动复制的完整题文" readonly hidden></textarea>
+  <div id="stem"></div>
+  <div id="choices" role="group" aria-labelledby="number"></div>
+  <div id="detail" role="status" hidden>
+   <strong id="verdict"></strong>
+   <p id="explanation"></p>
+   <small id="pages"></small>
+  </div>
+  <nav><button id="prev">上一题</button><button id="reveal" class="primary">查看解析</button><button id="next">下一题</button></nav>
+ </section>
+ <aside>
+  <div class="row"><h2 id="progress"></h2><button id="restart">重新做</button></div>
+  <progress id="bar" aria-label="作答进度"></progress>
+  <div id="map" aria-label="题号导航"></div>
+  <div id="score" role="status" hidden></div>
+  <p class="muted">每题 1 分，多选须全对。查看解析后锁定该题，交卷后可逐题复盘。切换试卷保留进度，关闭或刷新页面后清空。</p>
+  <button id="finish" class="primary">交卷并查看得分</button>
+ </aside>
+</div>
+</main>
+<script type="application/json" id="data">__PRACTICE_DATA__</script>
+<script>
+'use strict';
+const papers = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const fresh = rows => ({index:0,done:false,picks:rows.map(()=>''),locked:rows.map(()=>false)});
+const states = papers.map(fresh);
+let paper = 0;
+function add(parent,tag,text='') {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+function render() {
+  const rows = papers[paper], s = states[paper], i = s.index, q = rows[i];
+  const multi = q.answer.length > 1, locked = s.locked[i];
+  const [stem,...opts] = q.query.split(/\r?\n(?=[A-D][.．、)])/);
+  const correct = j => s.picks[j] === [...rows[j].answer].sort().join('');
+  $('number').textContent = '第 '+(i+1)+' / '+rows.length+' 题 · '+(multi?'多选':'单选');
+  $('stem').textContent = stem.trimEnd();
+  $('copy').textContent = '复制完整题文';
+  $('fallback').hidden = true;
+  $('choices').replaceChildren();
+  for (const option of opts) {
+    const key = option[0];
+    const label = add($('choices'),'label');
+    const input = add(label,'input');
+    input.type = multi ? 'checkbox' : 'radio';
+    input.name = 'pick';
+    input.value = key;
+    input.disabled = locked;
+    input.checked = s.picks[i].includes(key);
+    label.className = 'option' + (locked && q.answer.includes(key) ? ' good' : locked && input.checked ? ' wrong' : '');
+    add(label,'span',option);
+    input.onchange = () => {
+      s.picks[i] = Array.from(document.querySelectorAll('#choices input:checked'),x=>x.value).join('');
+      update();
+    };
+  }
+  function update() {
+    const answered = s.picks.filter(Boolean).length;
+    $('bar').max = rows.length;
+    $('bar').value = answered;
+    $('progress').textContent = '已答 '+answered+' / '+rows.length;
+    $('reveal').disabled = !s.picks[i] || locked;
+    $('reveal').textContent = locked ? '已批改' : '查看解析';
+    $('map').replaceChildren();
+    rows.forEach((row,j) => {
+      const b = add($('map'),'button',j+1);
+      const state = s.locked[j] ? (correct(j)?'正确':s.picks[j]?'错误':'未作答') : s.picks[j]?'已选':'待答';
+      b.className = s.locked[j] ? correct(j)?'good':'wrong' : s.picks[j]?'selected':'';
+      b.setAttribute('aria-current',String(i===j));
+      b.title = '第 '+(j+1)+' 题，'+state;
+      b.setAttribute('aria-label',b.title);
+      b.onclick = () => go(j);
+    });
+  }
+  update();
+  $('prev').disabled = i===0;
+  $('next').disabled = i===rows.length-1;
+  $('detail').hidden = !locked;
+  if (locked) {
+    $('verdict').textContent = (correct(i)?'正确':s.picks[i]?'错误':'未作答')+' · 你的选择 '+(s.picks[i]||'无')+' · 参考答案 '+q.answer;
+    $('explanation').textContent = q.explanation;
+    $('pages').textContent = '汇总讲义第 '+q.pages.join('、')+' 页';
+  }
+  $('finish').hidden = s.done;
+  $('score').hidden = !s.done;
+  if (s.done) {
+    const points = rows.filter((_,j)=>correct(j)).length;
+    $('score').textContent = '得分 '+points+' / '+rows.length+'，答错 '+(s.picks.filter(Boolean).length-points)+' 题，未答 '+s.picks.filter(x=>!x).length+' 题。';
+  }
+}
+function go(index) {
+  states[paper].index = index;
+  render();
+  window.scrollTo(0,0);
+}
+$('paper').onchange = e => { paper = Number(e.target.value); render(); };
+$('prev').onclick = () => go(states[paper].index-1);
+$('next').onclick = () => go(states[paper].index+1);
+$('reveal').onclick = () => { const s=states[paper]; s.locked[s.index]=true; render(); };
+$('finish').onclick = () => {
+  const s = states[paper], n = s.picks.filter(x=>!x).length;
+  if (n && !confirm('还有 '+n+' 题未作答，交卷后将锁定本卷。确认交卷吗？')) return;
+  s.done = true;
+  s.locked.fill(true);
+  render();
+  $('score').scrollIntoView({block:'center'});
+};
+$('restart').onclick = () => {
+  if (!confirm('清空本卷进度并重新作答吗？')) return;
+  states[paper] = fresh(papers[paper]);
+  go(0);
+};
+$('copy').onclick = async () => {
+  const current = () => papers[paper][states[paper].index];
+  const q = current();
+  try {
+    await navigator.clipboard.writeText(q.query);
+    if (current()===q) $('copy').textContent = '已复制题文';
+  } catch {
+    if (current()!==q) return;
+    $('fallback').value = q.query;
+    $('fallback').hidden = false;
+    $('fallback').select();
+    $('copy').textContent = '请手动复制';
+  }
+};
+$('paper').value='0';
+render();
+</script>
+</body>
+</html>

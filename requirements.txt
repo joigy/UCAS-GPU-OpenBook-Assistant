@@ -1,0 +1,8 @@
+# 可选增强功能。示例题、全文检索和计算核对仅依赖 Python 3.12 标准库与 SQLite FTS5。
+# PDF 文本提取
+pypdf>=6.0,<7
+# 课程与题干的向量检索
+numpy>=1.26,<3
+faiss-cpu>=1.9,<2
+# macOS OCR 的可选符号复核
+opencv-python-headless>=4.10,<5; sys_platform == "darwin"

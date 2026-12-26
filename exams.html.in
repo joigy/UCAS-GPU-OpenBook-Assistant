@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>GPU 架构与编程 · 导入题查询</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f8;color:#192e42;font:16px/1.7 system-ui,sans-serif}
+main{max-width:940px;margin:auto;padding:42px 24px 80px}
+header{font-size:14px;color:#126957;font-weight:650}
+h1{font-size:clamp(26px,4vw,34px);margin:2px 0 22px}
+.filters,.meta,summary{display:flex;align-items:center;gap:12px}
+input,select,button{font:inherit;accent-color:#126957}
+select,input[type=search]{border:1px solid #c7d2dc;border-radius:8px;padding:9px 12px;background:white;color:inherit;height:48px}
+input[type=search]{flex:1;min-width:0}
+input[type=checkbox]{margin:0 6px 0 0;width:17px;height:17px;vertical-align:-3px}
+label,summary,select,button{cursor:pointer}
+.meta{justify-content:space-between;color:#53677a;font-size:14px;margin:14px 0}
+button{padding:6px 0;background:none;border:0;color:#106955}
+button:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #51ad9c;outline-offset:2px}
+details{overflow-wrap:anywhere}
+#list>details{background:white;border:1px solid #d7e0e6;border-radius:10px;margin:10px 0}
+#list>details[open]{border-color:#66a697}
+summary{padding:16px 20px;list-style:none;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";color:#126957;font-size:20px}
+details[open]>summary::after{content:"−"}
+small{display:block;font-size:13px;color:#546b7e;margin-bottom:4px}
+.excerpt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;color:#506577;margin-top:3px}
+summary::after{flex:none}summary>div{min-width:0}#list>details[open] .excerpt{display:none}
+mark{color:#8a4305;background:#fff0d7;margin-left:8px;padding:2px 6px;border-radius:4px}
+article{margin:0 20px;padding:16px 0;border-top:1px solid #e1e7eb}
+h2{font-size:14px;color:#526477;margin:0 0 6px}
+p{margin:0 0 16px;white-space:pre-wrap;tab-size:4;font-family:ui-monospace,monospace;font-size:15px}
+aside{background:#f3f6f9;padding:14px 16px;border-radius:6px;margin-bottom:18px}
+aside p:last-child{margin:0}
+article summary{padding:9px 14px;color:#10614f;background:#eaf6f2;border-radius:6px;font-weight:600}
+article details[open] summary{margin-bottom:16px}
+article details p:first-of-type{font-weight:bold;color:#10614f;font-size:17px}
+#empty{padding:34px 0;text-align:center;color:#546b7e}
+@media(max-width:680px){
+  main{padding:22px 14px 60px}.filters{flex-wrap:wrap}
+  select{flex:1;min-width:0}input[type=search]{flex-basis:100%;order:-1}
+  article{margin:0 14px}summary{padding:14px}label{font-size:14px}
+}
+</style>
+<main>
+  <header>中国科学院大学 · GPU 架构与编程</header>
+  <h1>我的资料 · 导入题与示例</h1>
+  <div class="filters">
+    <select id="paper" aria-label="选择试卷"><option value="">全部试卷</option></select>
+    <input id="query" type="search" aria-label="题号或关键词" placeholder="搜索题号、题干或代码，如 demo-1、warp">
+    <label><input id="review" type="checkbox">只看需辨析题</label>
+  </div>
+  <div class="meta"><span id="count" role="status"></span><button id="reset">清空筛选</button></div>
+  <section id="list" aria-label="题目列表"></section>
+  <div id="empty" hidden>没有匹配的题目，请换个关键词或清空筛选。</div>
+</main>
+<script>
+const questions = __EXAMS_JSON__;
+const byKey = new Map(questions.map(q => [q.id.toLowerCase(), q]));
+const byId = id => document.getElementById(id);
+const paper = byId('paper'), query = byId('query'), review = byId('review');
+for (const value of new Set(questions.map(q => q.paper))) paper.add(new Option(value, value));
+function add(parent, tag, text = '') {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+function renderQuestion(list, q) {
+  const item = add(list, 'details');
+  const title = add(add(item, 'summary'), 'div');
+  const info = add(title, 'small', [q.paper, '第 ' + q.number + ' 题', q.kind].filter(Boolean).join(' · '));
+  if (q.needs_review) add(info, 'mark', '需辨析');
+  add(title, 'strong', q.topic);
+  add(title, 'span', q.question.split(/\nA\./)[0].replace(/\s+/g,' ').trim()).className = 'excerpt';
+  const body = add(item, 'article');
+  if (q.context) {
+    const context = add(body, 'aside');
+    add(context, 'h2', '共用材料');
+    add(context, 'p', q.context);
+  }
+  add(body, 'p', q.question);
+  const answer = add(body, 'details');
+  add(answer, 'summary', '参考答案与解析');
+  add(answer, 'p', q.answer || '暂无答案');
+  if (q.needs_review) add(answer, 'mark', '答案需辨析，请结合依据核对');
+  if (q.explanation) add(answer, 'p', q.explanation);
+  add(answer, 'small', ['答案依据', q.basis, q.recording && '录屏 ' + q.recording].filter(Boolean).join(' · '));
+  if (q.canonical_id !== q.id) {
+    const orig = byKey.get(q.canonical_id.toLowerCase());
+    add(answer, 'small', '同题首见 ' + orig.paper + ' 第 ' + orig.number + ' 题，答案与材料按本卷展示。');
+  }
+  item.addEventListener('toggle', () => { if (!item.open) answer.open = false; });
+}
+function update() {
+  const terms = query.value.normalize('NFKC').trim().toLowerCase()
+    .replace(/(202[345])年?(?:秋季)?(期中|期末)?/g,' $1 $2 ')
+    .replace(/第\s*([wr.0-9]+)\s*题/g,' $1 ').trim().split(/\s+/);
+  const list = document.createDocumentFragment();
+  for (const q of questions) {
+    if ((paper.value && q.paper !== paper.value) || (review.checked && !q.needs_review)) continue;
+    const text = [q.id, q.paper, q.number, q.kind, q.topic, q.context, q.question].join(' ').normalize('NFKC').toLowerCase();
+    if (!terms.every(t => {
+      if (/^202[345]$/.test(t)) return q.paper.includes(t);
+      const num = t.match(/^第?((?:\d{1,2}|w)(?:\.\d{1,2})?|r\d)题?$/);
+      if (num) return num[1] === q.number.toLowerCase();
+      if (byKey.has(t)) return t === q.id.toLowerCase();
+      return text.includes(t);
+    })) continue;
+    renderQuestion(list, q);
+  }
+  const n = list.childElementCount;
+  byId('empty').hidden = n > 0;
+  byId('count').textContent = '匹配 ' + n + ' 题 / 共 ' + questions.length + ' 题';
+  byId('list').replaceChildren(list);
+}
+query.oninput = paper.onchange = review.onchange = update;
+byId('reset').onclick = () => { paper.value = query.value = ''; review.checked = false; update(); query.focus(); };
+const key = location.hash.slice(1).toLowerCase();
+if (byKey.has(key)) query.value = key;
+update();
+if (byKey.has(key) && byId('list').firstElementChild) byId('list').firstElementChild.open = true;
+</script>
+</html>

@@ -1,0 +1,87 @@
+/* 识题区沿用主页的色彩和键盘焦点。 */
+#side{min-width:0}
+.photo-tools{gap:9px;margin:0 0 13px;flex-wrap:wrap}
+.photo-tools button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-height:36px;padding:6px 11px;border-radius:8px;background:var(--mint);font-size:14px;font-weight:600}
+.photo-tools button:hover{background:#ceeddf;text-decoration:none}
+.photo-tools svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.photo-tools small{font-size:13px;margin-left:2px}
+#scanExample{margin-left:auto;font-size:13px;font-weight:500;padding:3px 0;background:transparent}
+#scanExample:hover{text-decoration:underline}
+#scanNotice{font-size:14px;line-height:1.5;color:var(--green);background:#eef8f4;border-radius:8px;margin-bottom:12px;padding:9px 12px;gap:9px}
+#scanNotice[data-error=true],#scanWarning{color:var(--warning);background:#fff5e8}
+#scanNotice button{flex-shrink:0;font-weight:600;font-size:13px}
+#scanTokens{display:flex;align-items:center;flex-wrap:wrap;gap:5px 6px;margin-top:10px;max-height:99px;overflow:auto;padding:3px}
+#scanTokens small{font-size:13px;margin-right:2px}
+#scanTokens button{max-width:100%;font:600 13px/1.5 var(--mono);padding:3px 7px;border-radius:5px;background:#edf4f6;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+#scanTokens button.uncertain{color:var(--warning);background:#fff1dc}
+#scanTokens button:hover{color:var(--green);background:var(--mint)}
+#ask[data-scanning=true] #scanMessage:before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:-1px;border-radius:50%;border:2px solid #bfded7;border-top-color:var(--green);animation:turn 1s linear infinite}
+#imageDrop{position:fixed;inset:15px;border-radius:15px;display:grid;place-items:center;background:#edf9f6f5;border:2px dashed var(--green);color:var(--green);font-size:20px;font-weight:600;pointer-events:none;z-index:100}
+#scanner{margin-bottom:16px;font-size:14px}
+#scanTitle{font-size:17px}
+#scanClose{color:var(--muted)}
+.scan-opts{font-size:14px;margin:10px 0;gap:5px;flex-wrap:wrap}
+.scan-opts .row{gap:11px}
+.scan-opts small{font-size:13px}
+.scan-opts label{cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--muted)}
+.scan-opts input{accent-color:var(--green);height:15px;width:15px;margin:0}
+.scan-opts:last-child{margin-bottom:0}
+.photo-frame{border:1px solid var(--line);border-radius:9px;background:#edf2f4;padding:5px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#canvasWrap{position:relative;min-width:0;overflow:hidden}
+#scanCanvas{cursor:crosshair;display:block;max-width:100%;width:auto;height:auto;max-height:min(440px,45vh);user-select:none;-webkit-user-select:none;touch-action:none}
+#scanBox{position:absolute;pointer-events:none;outline:2px solid #009c7e;box-shadow:0 0 0 9999px #0c253880,inset 0 0 0 1px #ffffffb0}
+#scanResult{margin-top:12px}
+#scanWarning{padding:9px 12px;border-radius:8px;line-height:1.6;white-space:pre-line;margin-bottom:10px}
+#scanner pre{font:13px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:210px;background:#f4f7f8;border-radius:7px;padding:10px;overflow:auto;margin:8px 0}
+#scanBlocks{display:grid;gap:6px;margin:10px 0}
+#scanBlocks button{min-width:0;display:flex;align-items:center;gap:9px;text-align:left;line-height:1.45;background:#edf8f4;border-radius:7px;padding:8px 10px}
+#scanBlocks button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--green)}
+#scanBlocks b{font:600 13px var(--mono);flex-shrink:0}
+#scanBlocks span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#scanPending{margin-bottom:12px}
+#compareButton{font-size:14px;font-weight:600;padding:3px 0}
+#comparison{font-size:14px;background:#f3f7f8;border-radius:8px;margin-top:5px;padding:10px 12px;max-height:315px;overflow:auto}
+#comparison div{margin-top:9px;padding-top:8px;border-top:1px solid var(--line)}
+#comparison small{font-size:12px;margin-right:10px;color:var(--muted)}
+#comparison mark{padding:0 2px;color:var(--ink);background:#ffe2ae}
+#comparison div p+p mark{background:#c8e8de}
+#comparison .risk{color:var(--warning)}
+#comparison button{font-size:13px}
+#scanReplace{min-height:36px;padding:6px 13px}
+#scanResult details{border-top:1px solid var(--line);padding-top:9px;margin-top:9px}
+#scanResult summary{color:var(--green);cursor:pointer}
+#scanLines{max-height:min(46vh,420px);overflow:auto;overscroll-behavior:contain}
+#scanLines article{margin-top:10px;border-radius:8px;overflow:hidden;border:1px solid var(--line);padding:9px}
+#scanLines canvas{display:block;max-width:100%;max-height:80px;width:auto;height:auto;margin-bottom:6px}
+#scanLines small{color:var(--warning);font-size:12px}
+#scanLines p{font:13px/1.6 var(--mono);white-space:pre-wrap}
+#scanLines button{font-size:13px;text-align:left;display:block;overflow-wrap:anywhere;max-width:100%;margin-top:3px}
+#scanLines mark{background:#ffe8b5;color:inherit}
+#scanLines .alt{color:var(--muted);margin-top:4px}
+#scanner button:disabled{color:#81909a}
+dialog{padding:20px 22px;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 60px #112e3d38;color:var(--ink);max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);width:760px}
+dialog::backdrop{background:#10263599}
+#enlarged{width: min(1360px,97vw);padding:12px 18px}
+#enlarged #scanCanvas{max-height:calc(100dvh - 164px)}
+#enlarged .scan-opts{margin:5px 0 10px;font-size:15px}
+#cameraHint{margin:9px 0}
+#cameraView{background:#152938;border-radius:10px;position:relative;overflow:hidden}
+#cameraFeed{display:block;width:100%;max-height:65vh;object-fit:contain}
+#cameraView span{position:absolute;inset:8%;border-radius:5px;outline:1px dashed #fff9;pointer-events:none}
+#cameraActions{flex-wrap:wrap;gap:10px;margin-top:16px;font-size:14px}
+#cameraChoice{max-width:100%;min-width:0;border:1px solid var(--line);color:var(--ink);background:#fff;padding:7px;border-radius:8px;font:inherit}
+@media screen and (min-width:741px) and (min-height:720px){
+ main.wrap:has(#scanner:not([hidden]))>div:first-child:has(#response[hidden]){position:sticky;top:14px}
+}
+@media(max-width:1040px){.photo-tools small{font-size:12px;order:2;width:100%}.photo-tools{gap:7px}}
+@media(max-width:740px){
+ .photo-tools small{width:100%}
+ #scanner.panel{padding:12px;box-shadow:none;margin-bottom:10px;border-radius:10px}
+ #scanCanvas{max-height:32vh}
+ #camera{padding:15px}
+ #cameraChoice{width:100%}
+ #enlarged{padding:8px 10px}
+ #scanNotice{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#ask[data-scanning=true] #scanMessage:before{animation:none}}
+@media print{#scanDesktop,#scanMobile,#imageDrop,dialog,#scanner.panel{display:none!important}}

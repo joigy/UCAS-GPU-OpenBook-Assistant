@@ -1,0 +1,328 @@
+[
+  {
+    "id": "U01",
+    "query": "【单选】在一个三角形已经完成组装和裁剪后，哪个图形流水线阶段负责确定它覆盖的采样位置并产生片段？\nA. 顶点变换\nB. 光栅化\nC. 颜色混合\nD. 图元组装",
+    "answer": "B",
+    "explanation": "光栅化将图元转换为覆盖屏幕采样位置的片段，混合则处理后续的帧缓冲更新。",
+    "pages": [
+      8,
+      9
+    ]
+  },
+  {
+    "id": "U02",
+    "query": "【单选】An application ships compatible PTX but no native binary for the installed NVIDIA GPU. Which operation can the driver perform at load time?\nA. Reconstruct the original CUDA C source\nB. Run the PTX as host CPU instructions\nC. Use the GPU to execute PTX directly as native instructions\nD. JIT-compile the PTX to machine code for the target GPU",
+    "answer": "D",
+    "explanation": "PTX 是虚拟指令集，驱动可将兼容的 PTX 即时编译为目标 GPU 的机器码。",
+    "pages": [
+      24,
+      25
+    ]
+  },
+  {
+    "id": "U03",
+    "query": "【单选】两个面向不同 GPU 架构单独编译的函数要交接 WMMA 累加结果。为避免依赖 fragment 的架构特定布局，哪种交接方式合适？\nA. 按约定布局存为矩阵，再由接收方载入\nB. 直接传递 fragment 的原始字节并假设布局相同\nC. 只传 lane 0 的寄存器内容\nD. 仅在调用前增加一次线程块屏障",
+    "answer": "A",
+    "explanation": "fragment 分散在 warp 的多个线程上，内部布局可能随架构改变，存为约定内存布局可消除这种依赖。",
+    "pages": [
+      49,
+      61
+    ]
+  },
+  {
+    "id": "U04",
+    "query": "【多选】同一 warp 用 CUDA WMMA 执行 D = A×B + C。以下哪些操作符合这一接口的协作方式？\nA. 整个 warp 用一致的矩阵指针和步长调用 load_matrix_sync\nB. 只让偶数 lane 调用 mma_sync，其余 lane 直接返回\nC. C 为零矩阵时用 fill_fragment 初始化累加器为零\nD. 用 store_matrix_sync 按指定矩阵布局保存结果",
+    "answer": "ACD",
+    "explanation": "WMMA 的矩阵载入、乘加和存储需要 warp 协作，不能让一部分 lane 跳过乘加调用。",
+    "pages": [
+      50,
+      52
+    ]
+  },
+  {
+    "id": "U05",
+    "query": "【单选】一个二维 CUDA 线程块大小为 (16,8)，blockIdx=(3,2)，threadIdx=(5,6)。每线程按 x 定列、y 定行，处理一张宽 113、高 57 的无填充行主序图像。该线程访问的零起始元素偏移是多少？\nA. 2381\nB. 2486\nC. 2539\nD. 3027",
+    "answer": "C",
+    "explanation": "列为 3×16+5=53，行为 2×8+6=22，线性偏移为 22×113+53=2539。",
+    "pages": [
+      92,
+      95
+    ]
+  },
+  {
+    "id": "U06",
+    "query": "【单选】A CUDA kernel multiplies A[75,43] by B[43,51] using 16×16 tiles. With zero padding, how many distinct K tiles must one output tile iterate over?\nA. 3\nB. 4\nC. 5\nD. 16",
+    "answer": "A",
+    "explanation": "归约维长度为 43，需要向上取整得到 3 轮，最后一轮只有 11 个有效位置。",
+    "pages": [
+      128,
+      135
+    ]
+  },
+  {
+    "id": "U07",
+    "query": "【单选】一个普通 CUDA block 在循环中反复复用同一片共享内存。每轮加载结束后已执行一次 __syncthreads()。若删去本轮乘加结束后、下一轮加载前的屏障，哪种错误仍可能发生？\nA. 下一轮 grid 尺寸自动缩小\nB. 每轮线程索引被重置为零\nC. 不同 block 的共享数组互相覆盖\nD. 较快的 warp 覆盖较慢的 warp 尚未读完的本轮数据",
+    "answer": "D",
+    "explanation": "第一次屏障保证当前数据已加载，计算尾部还需防止下一轮写入与本轮读取重叠。",
+    "pages": [
+      116,
+      126
+    ]
+  },
+  {
+    "id": "U08",
+    "query": "【多选】主机已成功分配好 d_in 和 d_out。一次 CUDA 计算有 N 个 float 输入和 N 个 float 输出，采用显式拷贝，输入位于主机 h_in，结果需返回主机 h_out。以下哪些调用的参数与数据流相符？\nA. cudaMemcpy(d_in, h_in, N*sizeof(float), cudaMemcpyDeviceToHost)\nB. cudaMemcpy(d_in, h_in, N*sizeof(float), cudaMemcpyHostToDevice)\nC. cudaMemcpy(h_out, d_out, N*sizeof(float), cudaMemcpyDeviceToHost)\nD. cudaMemcpy(d_out, h_out, N*sizeof(float), cudaMemcpyDeviceToHost)",
+    "answer": "BC",
+    "explanation": "cudaMemcpy 依次指定目标、来源、字节数和方向。输入从主机到设备，输出从设备到主机。",
+    "pages": [
+      74,
+      82
+    ]
+  },
+  {
+    "id": "U09",
+    "query": "【单选】Each block has dimensions (8,12,1). Warps contain 32 threads in CUDA linear order. If all threads reach the branch if (threadIdx.y < 6), how many warps per block contain both true and false lanes?\nA. 0\nB. 1\nC. 2\nD. 3",
+    "answer": "B",
+    "explanation": "每个 warp 覆盖 4 行。三个 warp 分别对应 y=0–3、4–7、8–11，只有第二个跨越分界。",
+    "pages": [
+      138,
+      143
+    ]
+  },
+  {
+    "id": "U10",
+    "query": "【单选】二维卷积步长为 1，无膨胀，一个内部输出块宽 12、高 7，卷积核宽 5、高 3。假设输入区内每个标量只加载一次，一个通道共需加载多少个不同的输入标量？\nA. 84\nB. 126\nC. 144\nD. 170",
+    "answer": "C",
+    "explanation": "输入区宽为 12+5−1=16，高为 7+3−1=9，共 144 个标量。",
+    "pages": [
+      165,
+      179
+    ]
+  },
+  {
+    "id": "U11",
+    "query": "【单选】一个 warp 的 32 个 lane 各读取一个 4 字节整数。基址按 32 字节对齐，lane i 读取数组元素 i+3，i 从 0 到 31。只统计本条指令覆盖的不同 32 字节对齐区段，共几个？\nA. 2\nB. 3\nC. 4\nD. 5",
+    "answer": "D",
+    "explanation": "字节范围为 12 到 139，落在编号 0 到 4 的五个区段中。",
+    "pages": [
+      152,
+      155
+    ]
+  },
+  {
+    "id": "U12",
+    "query": "【多选】判断同一 CUDA 设备上两个互相独立、非默认的流 s 和 t 的执行关系。以下哪些陈述正确？\nA. s 中后提交的工作按流顺序执行\nB. cudaStreamSynchronize(s) 返回成功就表明 t 的所有工作也已完成\nC. 不同流中的传输和计算能否重叠与设备能力有关\nD. cudaDeviceSynchronize() 成功返回时，此前在该设备当前上下文两个流中提交的工作均已完成",
+    "answer": "ACD",
+    "explanation": "流内有序，跨流重叠受拷贝引擎等资源限制。单流同步的等待范围小于设备同步。",
+    "pages": [
+      208,
+      215
+    ]
+  },
+  {
+    "id": "U13",
+    "query": "【单选】For an out-of-place 1D cuFFT R2C transform of 255 real samples, how many complex output elements are needed when only the nonredundant spectrum is stored?\nA. 128\nB. 127\nC. 255\nD. 256",
+    "answer": "A",
+    "explanation": "实信号频谱具有共轭对称性，需保存 floor(255/2)+1=128 个复数。",
+    "pages": [
+      245,
+      246
+    ]
+  },
+  {
+    "id": "U14",
+    "query": "【单选】IEEE 754 单精度浮点数的符号位为 1，8 位指数全为 0，23 位小数字段只有最低位为 1。未启用 flush-to-zero 时，该位模式表示什么？\nA. 负零\nB. 负无穷\nC. 负的次正规数\nD. NaN",
+    "answer": "C",
+    "explanation": "指数全零而小数非零表示次正规数，符号位 1 表示负值。",
+    "pages": [
+      186,
+      188
+    ]
+  },
+  {
+    "id": "U15",
+    "query": "【单选】An OpenCL work-group cooperatively fills a scratch array. All its work-items must read the same array after a group barrier, while other groups have separate copies. Which OpenCL address space fits this array?\nA. __private\nB. __local\nC. __constant\nD. __global with one copy for the entire NDRange",
+    "answer": "B",
+    "explanation": "OpenCL 的 local 存储由同一工作组共享，各工作组各有独立实例。",
+    "pages": [
+      262,
+      265
+    ]
+  },
+  {
+    "id": "U16",
+    "query": "【多选】用两个 OpenMP 主机线程分别管理两张 GPU。以下哪些说法正确？\nA. 某一线程调用 cudaSetDevice 不会替另一线程切换当前设备\nB. 主机线程都到达 OpenMP barrier 后，两张卡的异步 kernel 必已完成\nC. 在设备 0 上启用对设备 1 的 peer access，也必然自动启用了反向访问\nD. 各线程可先等待所管理的流完成，再用 OpenMP barrier 协调下一阶段",
+    "answer": "AD",
+    "explanation": "当前设备属于调用主机线程。主机屏障不自动等待 GPU 完成，对端访问也需分方向启用。",
+    "pages": [
+      293,
+      299,
+      304
+    ]
+  },
+  {
+    "id": "U17",
+    "query": "【单选】MPI 程序将三维 Stencil 的网格沿 z 轴切分，半径为 r，使用两个 CUDA 流。每步需要向邻居提供本步的新边界值。怎样安排可让独立计算与边界交换重叠？\nA. 等下一步全部完成后再发送本步边界\nB. 用 MPI_Barrier 自动复制相邻进程的显存\nC. 先计算依赖尚未收到的 halo 的下一步边界\nD. 优先生成边界值，交换时计算本步内部点，下一步使用前确认收发完成",
+    "answer": "D",
+    "explanation": "本步内部点不依赖本步新生成的邻居边界，可在交换边界时计算。",
+    "pages": [
+      323,
+      327,
+      329
+    ]
+  },
+  {
+    "id": "U18",
+    "query": "【单选】A Triton vector kernel uses offsets = tl.program_id(0)*128 + tl.arange(0,128) and mask = offsets < 715. With the minimum grid covering all elements, how many entries of the last program's mask are true?\nA. 53\nB. 75\nC. 85\nD. 128",
+    "answer": "B",
+    "explanation": "最后一个 program 从偏移 640 开始，合法偏移为 640 到 714，共 75 个。",
+    "pages": [
+      337,
+      338
+    ]
+  },
+  {
+    "id": "U19",
+    "query": "【单选】Triton 矩阵乘中，保持输出分块形状和每个块内部的点积顺序不变，只将 program ID 到输出块坐标的映射改为分组顺序。这样做的主要性能动机是什么？\nA. 减少矩阵乘所需的标量乘法总次数\nB. 使每个输出块只计算一次 K 维乘法\nC. 让邻近执行的程序更有机会复用 L2 中的输入块\nD. 将全部 FP32 累加隐式改成整数累加",
+    "answer": "C",
+    "explanation": "重排输出块的遍历次序可缩短输入块的复用距离，改善二级缓存命中率。",
+    "pages": [
+      346,
+      348
+    ]
+  },
+  {
+    "id": "U20",
+    "query": "【多选】以下哪些做法可以减少深度学习算子对中间数据的显存读写，并保持原算法的数学目标？\nA. Dropout 反向传播用相同种子和相同元素偏移重建前向掩码\nB. 对可装入片上存储的一行融合 Softmax 的最大值、指数、求和与归一化\nC. 在精确注意力计算中直接忽略所有非对角块\nD. 通过分块和在线更新归一化统计量避免把完整注意力矩阵写回显存",
+    "answer": "ABD",
+    "explanation": "掩码可复现，行内计算可融合，注意力可分块累积。直接截去非对角块会改变一般输入的结果。",
+    "pages": [
+      341,
+      353,
+      356
+    ]
+  },
+  {
+    "id": "U21",
+    "query": "【单选】一个简化 SIMT 核每 3 个周期能发射一条指令，每个 warp 仅允许一条在途指令。每个 warp 在发射后恰好 22 个周期才可再次发射。若无其他阻塞，轮询调度至少需要多少个就绪起步的 warp 才不会浪费发射机会？\nA. 8\nB. 7\nC. 19\nD. 22",
+    "answer": "A",
+    "explanation": "两次轮到同一 warp 的间隔为 3W 个周期，需满足 3W≥22，最小 W=8。",
+    "pages": [
+      426,
+      430
+    ]
+  },
+  {
+    "id": "U22",
+    "query": "【单选】A control-flow graph has exactly the edges S→L, S→R, L→M, R→M, M→T and T→Exit. Which node is the immediate post-dominator of S?\nA. L\nB. R\nC. T\nD. M",
+    "answer": "D",
+    "explanation": "从 S 到出口的任一路径都经过 M 和 T，其中 M 是最靠近分支点的严格后支配节点。",
+    "pages": [
+      397,
+      402
+    ]
+  },
+  {
+    "id": "U23",
+    "query": "【单选】同一 warp 中，较早的指令要读 R6，但受 bank 争用影响尚未取到数据。较晚的独立算术指令准备把新值写进 R6。此时若允许覆盖旧值，将产生哪种寄存器依赖冒险？\nA. WAR（读后写）\nB. RAW（写后读）\nC. WAW（写后写）\nD. RAR（读后读）",
+    "answer": "A",
+    "explanation": "先读后写的程序顺序要求旧值保留到较早的读取完成，延迟读取可能引发 WAR。",
+    "pages": [
+      479,
+      483
+    ]
+  },
+  {
+    "id": "U24",
+    "query": "【多选】对于采用记分板和操作数收集器的 SIMT 核，以下哪些情况能解释一条算术指令尚未进入执行单元？\nA. 指令的取指已命中，因此必然要等待下一次缓存填充\nB. 记分板指出某个源寄存器的生产者尚未写回且无旁路\nC. 多个不同源操作数竞争同一单端口寄存器 bank，收集尚未完成\nD. 所需执行单元本周期没有可用发射槽",
+    "answer": "BCD",
+    "explanation": "源值尚未准备好、操作数收集受阻和执行资源忙分别构成不同的等待原因。",
+    "pages": [
+      440,
+      452,
+      484
+    ]
+  },
+  {
+    "id": "U25",
+    "query": "【单选】寄存器文件有 4 个 bank，采用错位布局 bank=(寄存器编号+warp 编号) mod 4。warp 5 正在读取 R10。以下哪个读请求也会落到同一 bank？\nA. warp 1 读取 R8\nB. warp 2 读取 R9\nC. warp 3 读取 R7\nD. warp 4 读取 R12",
+    "answer": "B",
+    "explanation": "目标 bank 为 15 mod 4=3，四个请求的 bank 依次是 1、3、2、0。",
+    "pages": [
+      469,
+      478
+    ]
+  },
+  {
+    "id": "U26",
+    "query": "【单选】A design compacts active threads reaching the same PC, but only allows threads from the same thread block to be combined. Which divergence technique explicitly imposes this block boundary?\nA. Dynamic Warp Subdivision (DWS)\nB. Dual-Path Scheduling (DPS)\nC. Thread Block Compaction (TBC)\nD. Variable Warp Size (VWS)",
+    "answer": "C",
+    "explanation": "TBC 将活跃线程的压缩范围限定在线程块内部。DWS 和 DPS 处理路径推进，VWS 调整 warp 尺寸。",
+    "pages": [
+      496,
+      506
+    ]
+  },
+  {
+    "id": "U27",
+    "query": "【单选】在统一值 U、仿射值 A、一般向量 V 三分类中，lane i 的变量分别为 x=blockIdx.x、y=base+12*i 和 z=table[i]。base 在 warp 内相同，table 中的值已知不满足固定步长且不全相等。按最具体形式应如何分类？\nA. x 为 V，y 为 A，z 为 U\nB. x 为 U，y 为 A，z 为 V\nC. x 为 A，y 为 U，z 为 V\nD. x 为 U，y 为 V，z 为 A",
+    "answer": "B",
+    "explanation": "同块的 blockIdx.x 一致，y 有固定步长，z 不能用统一值或固定步长表达。",
+    "pages": [
+      584,
+      587
+    ]
+  },
+  {
+    "id": "U28",
+    "query": "【多选】关于 GPU 寄存器文件的能耗优化，以下哪些说法成立？\nA. 短期频繁复用的值可由小型寄存器缓存提供，减少访问主寄存器文件\nB. 寄存器进入完全断电且不保留数据的 OFF 状态后，可直接读出旧值\nC. Drowsy 状态可保留数据，重新访问时可能有唤醒成本\nD. 任何寄存器虚拟化方案都能消除全部物理存储需求",
+    "answer": "AC",
+    "explanation": "缓存可利用短期复用。低功耗保留状态和完全断电状态的区别在于能否保留数据，逻辑映射仍需要物理存储。",
+    "pages": [
+      636,
+      644,
+      646
+    ]
+  },
+  {
+    "id": "U29",
+    "query": "【单选】共享内存含 32 个单端口 bank，字地址 w 对应 bank=w mod 32。一个 warp 的 32 个 lane 同时读取字地址 8*i+1，i=0…31。每个 bank 每轮只能读一个字，完成全部访问至少需要几轮？\nA. 2\nB. 4\nC. 8\nD. 32",
+    "answer": "C",
+    "explanation": "只访问 bank 1、9、17、25，每个 bank 对应 8 个不同的字，需 8 轮且不能靠同址广播合并。",
+    "pages": [
+      667,
+      671
+    ]
+  },
+  {
+    "id": "U30",
+    "query": "【单选】An L1 cache tracks in-flight read misses in a pending request table (PRT). A second warp requests exactly the same missing sector before the first fill returns. What can the cache do if request merging is supported and space is available?\nA. Record the second waiter in the existing entry and share the returning data\nB. Treat the missing sector as a valid hit with zero data\nC. Invalidate the pending request and discard both reads\nD. Force a separate DRAM transaction for every participating lane",
+    "answer": "A",
+    "explanation": "PRT 可合并对同一在途数据的读请求，数据返回后再满足等待的请求。",
+    "pages": [
+      683,
+      691
+    ]
+  },
+  {
+    "id": "U31",
+    "query": "【单选】一个 DRAM bank 正处于行 X 已打开且可读的状态，控制器接下来只需读取同一行 X 的另一列，且没有刷新或写后读约束。这次行缓冲命中可省去哪组操作？\nA. 列选择和数据传输\nB. 地址解码和数据返回\nC. 读取命令和总线传输\nD. 关闭旧行的预充电和重新激活目标行",
+    "answer": "D",
+    "explanation": "命中已打开的行时可直接进行列访问，无须先关闭当前行再激活目标行。",
+    "pages": [
+      706,
+      710
+    ]
+  },
+  {
+    "id": "U32",
+    "query": "【多选】对采用分区式 L2 和按扇区处理写入的 GPU 存储系统，以下哪些设计理由合理？\nA. 按地址交错分区可让连续区域的请求分散到不同的内存分区\nB. 完整覆盖一个扇区的写操作在允许时可省去读取该扇区旧数据\nC. 只写扇区中的一个字节时，其他字节都可无条件清零\nD. 多个线程对同一计数器做原子加时，需要保证各次读改写的原子性以避免丢失更新",
+    "answer": "ABD",
+    "explanation": "交错有助于分散负载。完整覆盖和部分覆盖对旧数据的需求不同，原子更新需要防止并发读改写互相覆盖。",
+    "pages": [
+      700,
+      703,
+      705
+    ]
+  }
+]

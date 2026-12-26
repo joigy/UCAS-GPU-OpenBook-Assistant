@@ -1,0 +1,506 @@
+[
+  {
+    "id": "CA01",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "TIK 元素计数",
+    "sources": [
+      "camp-operator_camp_README.md"
+    ],
+    "query": "【单选】昇腾 CANN 算子营的逐元素加法中，两个输入和一个输出都是形状 (16,16,16,16,16) 的 FP16 张量。若每个张量只完整读或写一次，忽略填充，总共要搬运多少 MiB 的有效数据？\nA. 12 MiB\nB. 6 MiB\nC. 3 MiB\nD. 2 MiB",
+    "answer": "B",
+    "explanation": "16⁵=2²⁰ 个元素，每个元素 2 字节。两个输入一次读取和一个输出一次写入，共 3×2 MiB。"
+  },
+  {
+    "id": "CA02",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "TIK Softmax",
+    "sources": [
+      "camp-operator_camp_README.md"
+    ],
+    "query": "【多选】CANN 算子营的 Softmax 练习要求支持不同形状。若沿最后一维做数值稳定的 Softmax，哪些做法合理？\nA. 沿最后一维分块后把每块单独归一化的结果直接拼接\nB. 每行先减去本行最大值再取指数\nC. 对同一行全部元素的指数和进行归一化\nD. 将前面若干维视为独立行",
+    "answer": "BCD",
+    "explanation": "最后一维是完整归约范围。分块实现还要合并该行的统计量，不能分别归一化后直接拼接。"
+  },
+  {
+    "id": "CA03",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "旧版 NPU 桥接",
+    "sources": [
+      "camp-training_camp_task_1.md",
+      "asc-npu"
+    ],
+    "query": "【单选】在昇腾 CANN 模型营所用的 TensorFlow 1.15 旧版适配路径中，哪条语句对应 NPU 桥接初始化？\nA. from npu_bridge.npu_init import *\nB. import tensorrt\nC. from numba import cuda\nD. import torch_npu",
+    "answer": "A",
+    "explanation": "训练营使用旧版 TensorFlow NPU bridge。torch_npu 对应另一套框架，不能替换这里的 TF 1.x 适配。"
+  },
+  {
+    "id": "CA04",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "旧版图优化器",
+    "sources": [
+      "camp-training_camp_task_1.md",
+      "camp-answers",
+      "asc-npu"
+    ],
+    "query": "【单选】按 CANN 模型营 TF 1.x Session 适配示例，在 ConfigProto 的 rewrite_options.custom_optimizers 中新增对象，应将其 name 设置成什么？\nA. NpuOptimizer\nB. NPURunConfig\nC. aclrtCreateContext\nD. CUDAExecutionProvider",
+    "answer": "A",
+    "explanation": "该历史路径在图重写选项中注册 NpuOptimizer。应按对应版本处理 remapping 等其他设置。"
+  },
+  {
+    "id": "CA05",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "性能分析",
+    "sources": [
+      "camp-training_camp_task_3.md",
+      "asc-note"
+    ],
+    "query": "【单选】昇腾 CANN 训练营希望分析算子耗时，Ascend C 样例也展示了采集流水线指标的命令。哪个工具对应这项工作？\nA. atc\nB. nvcc\nC. msprof\nD. nsys",
+    "answer": "C",
+    "explanation": "msprof 用于昇腾性能数据采集与分析。atc 负责模型转换，后两者属于 NVIDIA 工具链。"
+  },
+  {
+    "id": "CA06",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "运行时分层",
+    "sources": [
+      "acl-course-1"
+    ],
+    "query": "【单选】在 AscendCL 离线推理应用中，哪个对象主要用来维护一系列异步任务在设备上的执行顺序？\nA. 模型输出个数\nB. 模型文件名\nC. DataBuffer\nD. Stream",
+    "answer": "D",
+    "explanation": "Stream 为一系列异步任务保序，Context 则管理相关运行时资源。"
+  },
+  {
+    "id": "CA07",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "资源生存期",
+    "sources": [
+      "acl-course-1",
+      "asc-launch"
+    ],
+    "query": "【多选】按 AscendCL 显式创建 Context 和 Stream 的主机样例，下列哪些资源配对正确？\nA. aclrtCreateStream 与 aclrtDestroyStream\nB. aclrtCreateContext 与 aclrtDestroyContext\nC. aclInit 与 aclFinalize\nD. aclrtSetDevice 与 aclrtResetDevice",
+    "answer": "ABCD",
+    "explanation": "运行库初始化与终结配套，显式创建的流和上下文分别销毁，设置设备通常对应 aclrtResetDevice。"
+  },
+  {
+    "id": "CA08",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "异步语义",
+    "sources": [
+      "acl-course-1",
+      "asc-async"
+    ],
+    "query": "【单选】AscendCL 应用已把设备到主机的异步复制成功提交到显式流 s，CPU 接下来必须读到复制后的内容。未使用其他完成通知时，应先做什么？\nA. 仅查询当前设备编号\nB. 立即释放接收缓冲区再读取\nC. 等待 aclrtSynchronizeStream(s) 成功返回\nD. 再次调用 aclInit",
+    "answer": "C",
+    "explanation": "异步调用返回只说明提交情况。必须确认该流的复制已完成，再读取主机结果。"
+  },
+  {
+    "id": "CA09",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "内存分配与释放",
+    "sources": [
+      "acl-course-4",
+      "asc-launch"
+    ],
+    "query": "【单选】主机模式下的 AscendCL 程序分别通过 aclrtMallocHost 和 aclrtMalloc 获得输入、输出内存。它们应依次用什么函数释放？\nA. aclrtFree 和 aclrtFreeHost\nB. aclrtFreeHost 和 aclrtFree\nC. aclmdlUnload 和 aclFinalize\nD. acldvppFree 和 aclrtDestroyStream",
+    "answer": "B",
+    "explanation": "主机内存和设备内存对应不同的分配与释放接口，释放前要确认没有未完成的访问。"
+  },
+  {
+    "id": "CA10",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "内存统计",
+    "sources": [
+      "acl-course-4",
+      "asc-async"
+    ],
+    "query": "【单选】按 AscendCL 课程接口 aclrtGetMemInfo(attr, &x, &y)，成功返回时 x、y 分别表示什么？\nA. Tensor 个数、Stream 个数\nB. 该类型内存可用字节数、总字节数\nC. 总字节数、可用字节数\nD. 已分配字节数、设备编号",
+    "answer": "B",
+    "explanation": "接口输出顺序为 free 和 total，单位是字节。属性参数还要选择所查的内存类型。"
+  },
+  {
+    "id": "CA11",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "内存拷贝",
+    "sources": [
+      "acl-course-4"
+    ],
+    "query": "【单选】在 AscendCL 主机模式下，将 128 个 float32 从 h 拷入容量为 1024 字节的设备缓冲 d。要求复制全部 128 个且不多读。哪条调用正确？\nA. aclrtMemcpy(d,1024,h,512,ACL_MEMCPY_HOST_TO_DEVICE)\nB. aclrtMemcpy(h,1024,d,512,ACL_MEMCPY_HOST_TO_DEVICE)\nC. aclrtMemcpy(d,128,h,512,ACL_MEMCPY_HOST_TO_DEVICE)\nD. aclrtMemcpy(d,1024,h,128,ACL_MEMCPY_DEVICE_TO_HOST)",
+    "answer": "A",
+    "explanation": "目标在前。destMax 描述目标容量，count 是本次字节数 128×4=512。方向从主机到设备。"
+  },
+  {
+    "id": "CA12",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "Context 与 Stream",
+    "sources": [
+      "acl-course-1",
+      "asc-async"
+    ],
+    "query": "【多选】在 AscendCL 主机程序的常规显式资源管理流程中，哪些说法成立？\nA. 同步一条 Stream 就必然等待所有设备上的所有流\nB. Context 与 Stream 是同一资源的两个可互换名称\nC. 不同 Stream 上无依赖的操作可能并行，但不保证一定重叠\nD. 同一 Stream 中的普通异步任务按提交顺序执行",
+    "answer": "CD",
+    "explanation": "Context 管理资源，Stream 表示有序任务队列。是否实际并发还取决于依赖与硬件。"
+  },
+  {
+    "id": "CA13",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "ATC 工具",
+    "sources": [
+      "acl-course-3"
+    ],
+    "query": "【单选】按照昇腾 AscendCL 教程的离线模型路径，已有 ONNX 网络，希望得到可供目标昇腾芯片加载的 .om 文件，应使用哪个工具？\nA. ATC\nB. Nsight Compute\nC. aclmdlExecute\nD. DVPP",
+    "answer": "A",
+    "explanation": "ATC 将支持的网络转换为适配目标芯片的离线模型。运行时执行需要先加载模型。"
+  },
+  {
+    "id": "CA14",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "ATC 参数",
+    "sources": [
+      "acl-course-3"
+    ],
+    "query": "【多选】查看 AscendCL 课程里 ATC 转换 ONNX 的命令。下列哪些参数解释正确？\nA. --soc_version 用于选择开发机上 CPU 的指令集版本\nB. --framework=5 指示示例的 ONNX 源框架\nC. --output 用来选择主机到设备的传输方向\nD. --input_shape 可指定输入名和对应的形状",
+    "answer": "BD",
+    "explanation": "--soc_version 指定目标昇腾芯片。--output 指定输出路径和名称。--framework=5 与 --input_shape 分别描述 ONNX 格式与输入形状。"
+  },
+  {
+    "id": "CA15",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "AIPP",
+    "sources": [
+      "acl-course-3"
+    ],
+    "query": "【单选】在 CANN 的静态 AIPP 方案中，哪项描述符合示例？\nA. AIPP 只负责释放设备内存\nB. 预处理参数在模型转换时写入离线模型，推理时按固定配置使用\nC. 静态 AIPP 只能执行设备间通信\nD. 每次执行 aclmdlExecute 都必须重写静态参数",
+    "answer": "B",
+    "explanation": "静态 AIPP 的参数在转换时确定。需要逐次动态变化时应考察相应动态能力及版本约束。"
+  },
+  {
+    "id": "CA16",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "离线模型装载",
+    "sources": [
+      "acl-course-4"
+    ],
+    "query": "【单选】AscendCL 采用文件加载静态离线模型。调用 aclmdlLoadFromFile(path,&modelId) 成功后，哪个值供后续 aclmdlExecute 和 aclmdlUnload 标识已加载模型？\nA. path 中字符总数\nB. 第一张输入图的宽度\nC. 当前流的地址\nD. modelId",
+    "answer": "D",
+    "explanation": "加载接口将模型标识写入 modelId，随后通过该标识查询描述、执行或卸载模型。"
+  },
+  {
+    "id": "CA17",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "Dataset 构建",
+    "sources": [
+      "acl-course-4"
+    ],
+    "query": "【多选】按 AscendCL 课程中的静态输出示例，在第一次调用 aclmdlExecute 之前，哪些步骤是合理的？\nA. 根据模型描述查询输出个数和每个输出的字节数\nB. 先执行推理再创建供这次执行使用的输出 Dataset\nC. 为输出申请满足大小要求的设备缓冲\nD. 把输出地址和大小封装成 DataBuffer 后加入输出 Dataset",
+    "answer": "ACD",
+    "explanation": "模型描述给出静态输出所需空间。DataBuffer 可以在实际结果生成前引用已经申请的设备缓冲区。"
+  },
+  {
+    "id": "CA18",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "DVPP 数据通路",
+    "sources": [
+      "acl-course-5"
+    ],
+    "query": "【单选】CANN 应用接收到 JPEG 压缩数据，计划在昇腾设备侧先解码，再把图像缩放到模型输入尺寸。按 AscendCL 课程中的 DVPP 模块划分，应依次使用什么？\nA. JPEGE → JPEGD\nB. JPEGD → VPC\nC. VPC → JPEGE\nD. ATC → msprof",
+    "answer": "B",
+    "explanation": "JPEGD 解码压缩图像。VPC 处理解码后的像素，可做缩放、裁剪等操作。"
+  },
+  {
+    "id": "CA19",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "设备内存方向",
+    "sources": [
+      "acl-course-5"
+    ],
+    "query": "【单选】AscendCL 教程示例中，把同一设备上 DVPP 分配的内存复制到普通 Device 内存，aclrtMemcpyKind 应使用哪个枚举？\nA. ACL_MEMCPY_DEVICE_TO_HOST\nB. ACL_MEMCPY_HOST_TO_DEVICE\nC. ACL_MEMCPY_HOST_TO_HOST\nD. ACL_MEMCPY_DEVICE_TO_DEVICE",
+    "answer": "D",
+    "explanation": "DVPP 使用专用分配器，但内存位于 Device 侧，复制两端均在同一设备。"
+  },
+  {
+    "id": "CA20",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "对齐与有效尺寸",
+    "sources": [
+      "acl-course-5"
+    ],
+    "query": "【多选】某昇腾 DVPP 场景明确要求输出宽按 128、高按 16 向上对齐。原始有效宽高为 500×300。下列哪些判断正确？\nA. 后续处理仍需区分有效区域 500×300 和补齐区域\nB. 对齐后的宽 stride 为 640\nC. 对齐后的高 stride 为 304\nD. 通常应把补齐区当作新增的有效像素加入识别内容",
+    "answer": "AC",
+    "explanation": "ceil(500/128)×128=512，ceil(300/16)×16=304。具体对齐规则取决于芯片、模块与格式。"
+  },
+  {
+    "id": "CA21",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "Ascend C 核间划分",
+    "sources": [
+      "asc-plug"
+    ],
+    "query": "【单选】Ascend C 加法核在整除条件下采用 blockLength=totalLength/GetBlockNum()。当前核处理的全局首元素下标如何计算？\nA. 每个核的首元素都为 0\nB. GetBlockIdx() + totalLength\nC. GetBlockIdx() * blockLength\nD. GetBlockNum() * blockLength",
+    "answer": "C",
+    "explanation": "GetBlockIdx() 给出当前逻辑块编号，GetBlockNum() 是总逻辑块数。均匀连续切分时用编号乘每块长度。"
+  },
+  {
+    "id": "CA22",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "Ascend C 分块与循环",
+    "sources": [
+      "asc-plug",
+      "asc-add"
+    ],
+    "query": "【单选】按 Ascend C 加法示例，totalLength=16384，blockDim=8，tileNum=8，BUFFER_NUM=2。每轮长度为 blockLength/tileNum/BUFFER_NUM，轮数为 tileNum×BUFFER_NUM。每个核每轮处理几个元素，共执行几轮？\nA. 128 个元素，8 轮\nB. 128 个元素，16 轮\nC. 256 个元素，16 轮\nD. 2048 个元素，2 轮",
+    "answer": "B",
+    "explanation": "每核 2048 个元素，每轮 2048/8/2=128 个，循环 16 次。这里使用题设的特定分块约定。"
+  },
+  {
+    "id": "CA23",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "InitBuffer 单位",
+    "sources": [
+      "asc-add",
+      "asc-resapi"
+    ],
+    "query": "【单选】Ascend C 中 half 每元素 2 字节，TILE_LENGTH=128。调用 pipe.InitBuffer(q,2,TILE_LENGTH*sizeof(half))，不计元数据和对齐开销，该队列一共申请多少字节？\nA. 512 字节\nB. 128 字节\nC. 1024 字节\nD. 256 字节",
+    "answer": "A",
+    "explanation": "最后一个参数是每个缓冲块的字节数 128×2，第二个参数给出块数 2。"
+  },
+  {
+    "id": "CA24",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "队列与缓冲",
+    "sources": [
+      "asc-resapi"
+    ],
+    "query": "【多选】在 Ascend C 的资源管理接口中，哪些说法正确？\nA. 队列深度与缓冲块数在任何程序中必须相等\nB. InitBuffer 的 num 决定分配的缓冲块数量\nC. TQue 模板中的 depth 指定每块缓冲的字节数\nD. TPipe 可以用 InitBuffer 为队列准备缓冲区",
+    "answer": "BD",
+    "explanation": "队列允许的排队深度和实际分配的缓冲块数是不同参数。可以出现深度 1、分配两块缓冲区的配置。"
+  },
+  {
+    "id": "CA25",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "流水线次序",
+    "sources": [
+      "asc-add",
+      "asc-plug"
+    ],
+    "query": "【单选】按 Ascend C Add 样例，对一个 tile 来说，从输入全局内存读入到结果写回的逻辑顺序是什么？\nA. Compute → CopyIn → CopyOut\nB. CopyOut → CopyIn → Compute\nC. CopyIn → Compute → CopyOut\nD. CopyOut → Compute → CopyIn",
+    "answer": "C",
+    "explanation": "先准备当前输入，再计算输出，最后把当前输出搬回。不同 tile 的阶段可在正确的依赖管理下重叠。"
+  },
+  {
+    "id": "CA26",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "输入队列生命周期",
+    "sources": [
+      "asc-plug"
+    ],
+    "query": "【单选】在 Ascend C 中，输入 tile 的 TQue 从空闲缓冲到消费者用完释放，哪个操作顺序符合样例？\nA. EnQue → FreeTensor → DeQue → 使用\nB. DeQue → DataCopy → AllocTensor → FreeTensor\nC. AllocTensor → FreeTensor → DataCopy → EnQue → 使用\nD. AllocTensor → DataCopy → EnQue → DeQue → 使用 → FreeTensor",
+    "answer": "D",
+    "explanation": "生产者先取得空闲本地张量、填入数据并入队。消费者出队使用，最后将张量还给队列。"
+  },
+  {
+    "id": "CA27",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "队列位置",
+    "sources": [
+      "asc-plug",
+      "asc-kernel"
+    ],
+    "query": "【多选】按 Ascend C 向量加法的流水示例，哪些对象和角色配对正确？\nA. VECIN 用于向量计算的输入队列\nB. GlobalTensor 关联全局内存中的数据\nC. LocalTensor 可用来表示片上本地存储中的操作数\nD. VECOUT 用于向量计算的输出队列",
+    "answer": "ABCD",
+    "explanation": "队列逻辑位置区分输入、输出。LocalTensor 表示设备本地存储中的张量。"
+  },
+  {
+    "id": "CA28",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "DataCopy 参数",
+    "sources": [
+      "asc-add",
+      "asc-plug"
+    ],
+    "query": "【单选】在 Ascend C 向量加法样例中，用基础连续拷贝重载将 256 个 half 从 xGm 的元素偏移 768 搬到 xLocal，哪种写法符合该重载？\nA. DataCopy(xGm[768], xLocal, 256)\nB. DataCopy(xLocal, xGm[1536], 512)\nC. DataCopy(xGm, xLocal[768], 512)\nD. DataCopy(xLocal, xGm[768], 256)",
+    "answer": "D",
+    "explanation": "连续拷贝重载按目标、源、元素个数传参。GlobalTensor 的这个下标按元素计算，不能和 InitBuffer 的字节数混淆。"
+  },
+  {
+    "id": "CA29",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "动态 Tiling",
+    "sources": [
+      "asc-kernel",
+      "asc-tiling"
+    ],
+    "query": "【单选】在 CANN 的 AddCustom 示例中，Host 已经生成并序列化 totalLength、blockDim 和 tileNum。核函数用哪种方式取得这些 Tiling 字段？\nA. 在设备端调用 aclInit 再读取主机栈\nB. 用 cudaGetDeviceProperties 读取\nC. 从输出张量的最后一个 half 自动推断全部字段\nD. 用 GET_TILING_DATA 从传入的 tiling 地址解析",
+    "answer": "D",
+    "explanation": "Host 端负责生成并写出分块信息，Kernel 使用相同结构解释传入的 Tiling 数据。"
+  },
+  {
+    "id": "CA30",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "Host 侧职责",
+    "sources": [
+      "asc-tiling",
+      "asc-kernel"
+    ],
+    "query": "【多选】阅读 CANN 的 AddCustom 注册与分块代码。哪些工作属于该示例 Host 侧？\nA. 注册输出形状推导与数据类型推导逻辑\nB. 在每个运算分块中调用向量 Add 对局部张量做加法\nC. 通过上下文设置 blockDim 并序列化 Tiling 数据\nD. 根据输入形状确定总长度",
+    "answer": "ACD",
+    "explanation": "Host 负责算子描述、推导和切分。分块搬运与实际向量运算由设备端 Kernel 完成。"
+  },
+  {
+    "id": "CA31",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "TilingKey",
+    "sources": [
+      "asc-tiling",
+      "asc-kernel"
+    ],
+    "query": "【单选】Ascend C 核函数只有一个计算分支 if (TILING_KEY_IS(1)) { op.Process(); }。若 Host 把 TilingKey 改为 2，其他条件不变，也没有额外分支，最直接的后果是？\nA. 自动切换为 CPU 参考实现\nB. 每轮元素数自动加倍\nC. 该条件不成立，预期的 Process 不执行\nD. 自动运行 Process 两次",
+    "answer": "C",
+    "explanation": "TilingKey 用来选择匹配的实现路径。键值与设备分支不一致时，不能指望自动补上其他路径。"
+  },
+  {
+    "id": "CA32",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "尾块处理",
+    "sources": [
+      "asc-kernel",
+      "asc-plug"
+    ],
+    "query": "【单选】Ascend C 自定义算子对 1003 个元素使用 8 个逻辑块，直接令 blockLength=1003/8 做整数除法，每块恰好处理 blockLength 个连续元素，不处理余数。只看这一级切分，会漏掉几个元素？\nA. 3 个\nB. 5 个\nC. 0 个\nD. 8 个",
+    "answer": "A",
+    "explanation": "整数商为 125，8 块只覆盖 1000 个元素。需要显式尾块或非均匀分块方案。"
+  },
+  {
+    "id": "CA33",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "双缓冲开销",
+    "sources": [
+      "asc-plug",
+      "asc-resapi"
+    ],
+    "query": "【单选】Ascend C 向量加法使用两个输入队列和一个输出队列。每个队列各分配 2 块缓冲，每块 512 个 int32_t。只计算这三组缓冲，共需要多少 KiB？\nA. 24 KiB\nB. 12 KiB\nC. 3 KiB\nD. 6 KiB",
+    "answer": "B",
+    "explanation": "3×2×512×4=12288 字节，即 12 KiB。此处不计额外临时区。"
+  },
+  {
+    "id": "CA34",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "Double Buffer",
+    "sources": [
+      "asc-add",
+      "asc-resapi"
+    ],
+    "query": "【多选】在 Ascend C 向量算子流水中，相比每个队列只分配一块缓冲，改为两块且每块容量相同。哪些理解成立？\nA. 可能让不同 tile 的数据搬运和计算重叠\nB. 需要为额外缓冲预留设备本地存储\nC. 有两块缓冲时，可在消费者使用完某个张量前无条件释放它\nD. 对任意工作负载都能稳定获得两倍吞吐量",
+    "answer": "AB",
+    "explanation": "双缓冲用更多本地存储换取流水重叠机会。收益受瓶颈、分块与并行资源影响。"
+  },
+  {
+    "id": "CA35",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "矩阵乘算子",
+    "sources": [
+      "asc-mm"
+    ],
+    "query": "【单选】在昇腾官方 Ascend C MatMul 示例中，CopyND2NZ、LoadData、Mmad 分别承担不同阶段。哪一个接口实际执行矩阵乘累加？\nA. CopyND2NZ\nB. FreeTensor\nC. LoadData\nD. Mmad",
+    "answer": "D",
+    "explanation": "Mmad 接收局部矩阵操作数并完成矩阵乘累加。其他步骤负责搬运、布局或释放。"
+  },
+  {
+    "id": "CA36",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "分块矩阵乘",
+    "sources": [
+      "asc-mm"
+    ],
+    "query": "【单选】Ascend C 的一个 MatMul 示例把 B 沿 N 方向拆成等长的两段，A 为 M×K，B 为 K×N，N 为偶数。每次乘法覆盖完整 K，求得一段输出。每段的逻辑形状是什么？\nA. (M/2)×N\nB. M×K\nC. M×(N/2)\nD. K×(N/2)",
+    "answer": "C",
+    "explanation": "按 B 的列分段不会改变 A 的行数或归约长度，每次得到完整 M 行和一半输出列。"
+  },
+  {
+    "id": "CA37",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "Host 发射",
+    "sources": [
+      "asc-launch",
+      "asc-add"
+    ],
+    "query": "【单选】按 Ascend C Add 的 NPU 主机样例，已把 x、y 传至设备，随后在 stream 中启动自定义核。没有额外依赖机制时，怎样确保主机读到正确的 z？\nA. 调用 aclFinalize 后再重用原设备指针发起计算\nB. 同步一个无依赖的其他流，随后读取未填充的 zHost\nC. 先等待核所在流完成，再按设备到主机方向复制结果\nD. 启动后立即释放 zDevice 并读取 zHost",
+    "answer": "C",
+    "explanation": "示例在核启动之后等待当前流，再把 zDevice 拷到 zHost。读取或释放都应满足依赖。"
+  },
+  {
+    "id": "CA38",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "调试与验证",
+    "sources": [
+      "asc-launch",
+      "asc-note"
+    ],
+    "query": "【多选】有关 CANN 示例中的 CPU 调试与 NPU 上机运行，哪些结论可靠？\nA. CPU 调试通过就能证明 NPU 上没有任何资源或同步问题\nB. NPU 上的真实耗时需要上机测量\nC. 可用 msprof 分析实际运行时的性能指标\nD. CPU 调试可用于验证一部分算子逻辑和索引计算",
+    "answer": "BCD",
+    "explanation": "CPU 模拟并不复现 NPU 的全部硬件约束和时序，性能判断要依赖设备实测。"
+  },
+  {
+    "id": "CA39",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "TorchNPU 后端",
+    "sources": [
+      "asc-plug",
+      "asc-pdoc"
+    ],
+    "query": "【单选】在 Ascend op-plugin 的 Ascend C C++ 扩展示例中，已经声明算子 schema。哪一个注册目标对应真实的 NPU 实现，而非只构造形状和类型的 Meta 实现？\nA. PrivateUse1\nB. CUDA\nC. Meta\nD. CPU",
+    "answer": "A",
+    "explanation": "这一版本示例将实际核的入口注册给 PrivateUse1，把推导输出元信息的实现注册给 Meta。"
+  },
+  {
+    "id": "CA40",
+    "vendor": "CANN",
+    "origin": "训练营作业与技术资料改编",
+    "topic": "TorchNPU 流",
+    "sources": [
+      "asc-plug",
+      "asc-pdoc"
+    ],
+    "query": "【单选】按 Ascend C 自定义加法接入 TorchNPU 的示例，为什么发射核时取得框架当前的 NPU stream？\nA. 让新算子接入框架当前流的执行顺序\nB. 把 NPU 运算转换成 CUDA 指令\nC. 确保返回时所有设备的工作都已同步\nD. 让每次调用都创建独立的全新设备",
+    "answer": "A",
+    "explanation": "使用当前流可遵循框架已建立的同流依赖。获取或传入流不等于全设备同步。"
+  }
+]
