@@ -41,11 +41,23 @@ def course_notes(q):
     return '\n'.join(text for pat,text in rules if re.search(pat,q,re.I|re.S))
 
 def history(q,refs):
-    messages=generation.prepare(q,refs,first=ANSWER_FIRST)
+    usable=refs
+    if refs and refs[0].get('technical') and refs[0]['label'].startswith('CANN'):
+        # 仅作答提示去掉不相关的 CUDA 摘录，界面仍保留检索结果供比对。
+        end=0
+        for r in refs[:4]:
+            if not r.get('technical') and not technical_refs.ASCEND.search(r['text'][:270]):break
+            end+=1
+        usable=refs[:end]
+    messages=generation.prepare(q,usable,first=ANSWER_FIRST)
     if engine.is_choice(q):
         prompt=messages[-1]['content']
         if notes:=course_notes(q):
             prompt=prompt.replace('\n\n当前题目\n','\n'+notes+'\n\n当前题目\n',1)
+        if any(r.get('technical') for r in usable):
+            prompt=prompt.replace('参考摘录\n','参考摘录（优先核对同平台 API 的定义，注意单位和调用顺序）\n',1)
+        if '多选' in q:
+            prompt+='\n多选每项独立核对，所有成立的选项都要选，可选全部。'
         messages[-1]['content']=prompt
     return messages
 
@@ -60,6 +72,9 @@ def check(q):
 
 def exact(db,q,show):
     rows,explicit=engine.by_exam(db,q)
+    label=re.match(r'^\s*[【\[]?(单选|多选)',q)
+    if label and not explicit:
+        rows=[r for r in rows if not r['kind'] or label[1]==r['kind']]
     if rows:
         return '原卷匹配',[engine.exam_source(r) for r in rows],engine.reference(rows,explicit) if show else ''
     variant=engine.reordered(db,q)

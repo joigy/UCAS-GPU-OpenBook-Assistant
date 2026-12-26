@@ -7,7 +7,7 @@
 | 入口 | 功能 |
 |---|---|
 | [答题助手](http://127.0.0.1:18765/) | 输入完整题干和选项，或用题号直接查找。支持单选、多选和选项换序 |
-| [NVIDIA / CANN 选择题](http://127.0.0.1:18765/bank) | 80 道中文改编题，附 30 条技术笔记。支持按方向、题型和关键词筛选，核对答案后可重做错题 |
+| [NVIDIA / CANN 选择题](http://127.0.0.1:18765/bank) | 120 道中文选择题（两个方向各 60 道，含 40 道综合变式），附 30 条技术笔记。支持按方向、题型和关键词筛选，核对答案后可重做错题 |
 | [课程练习](http://127.0.0.1:18765/practice) | 72 道自编选择题，分三套卷。多选须集合完全一致才得分 |
 | [计算核对](http://127.0.0.1:18765/calculator) | 线程网格、分支发散、资源占用率、访存与 bank 冲突 |
 | [导入题库](http://127.0.0.1:18765/exams) | 默认提供 3 道导入示例，可替换成自己的题库 |
@@ -72,7 +72,7 @@ node tests/calculator.cjs
 最后一条需要 Node.js。可选的图片预览测试需要 macOS、命令行工具和 Pillow。运行模型评测前请完成本机模型和向量准备。
 
 ```sh
-python3.12 -B assess_banks.py practice nvidia cann --version expanded --tag run01
+python3.12 -B assess_banks.py practice nvidia cann transfer --version expanded --tag run01
 ```
 
 每题只把题文送入独立模式，结束后由评测端对照答案。响应、题文摘要、检索来源、模型摘要和耗时保存在 `reports/banks/`。同标签可断点续跑，代码、模型或数据改变后请换标签。使用 `--version original` 可测试基线。命中已导入题的回查率与模型推理准确率分开统计。

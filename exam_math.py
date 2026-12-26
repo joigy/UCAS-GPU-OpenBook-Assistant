@@ -256,6 +256,33 @@ def matmul(s,opts):
         v=max(values)
         return match(v,opts,f'按行主序 A、每线程装入一个元素，每块 {t}×{t} 线程，末片有效列数 {r}。枚举整块与边缘块，按 32 线程分组，最多 {v} 个 warp 的加载条件不一致。')
 
+def triton(s,opts):
+    if 'triton' not in s or 'tl.arange(0,block_size)' not in s:return
+    if re.search(r'(?:改变|改为|instead|except|n_rows=\d+)',s):return
+    if 'block_size=triton.next_power_of_2(n_cols)' in s and 'returny' in s:
+        tail=s.rsplit('returny',1)[-1]
+        if 'block_size' in tail or 'next_power_of_2' in tail:
+            size=re.search(r'n_cols(?:isn_elements)?=(\d{1,6})(?![\d.+*/-])',tail)
+            if not size or not 0<int(size[1])<=65536:return
+            width=int(size[1])
+            block=1<<(width-1).bit_length()
+            if 'suitablevaluesforblock_size' in tail or ('next_power_of_2' in tail and '返回' in tail):
+                return match(block,opts,f'代码令 BLOCK_SIZE 等于不小于列数 {width} 的最小 2 的幂，即 {block}。用掩码屏蔽多出的 {block-width} 个位置。')
+        sms=re.search(r'(\d{1,5})sm,',s)
+        resident=re.search(r'每个sm能驻留(\d{1,3})块',tail)
+        if sms and resident and '算力饱和' in tail and 'num_programs=min(num_sm*occupancy,n_rows)' in s:
+            n,r=int(sms[1]),int(resident[1])
+            if n*r and r<=64:
+                return match(n*r,opts,f'按有足够多行、所有 SM 同时满驻留的题设，{n} 个 SM × 每 SM 驻留 {r} 块 = {n*r} 块。实际 program 数还受行数和资源限制。')
+        warps=re.search(r'(\d{1,4})warps/sm',s)
+        cap=re.search(r'(\d{1,4})blocks/sm',s)
+        nw=re.search(r'num_warpsis(?:setas|setto)(\d{1,3}),',tail)
+        if nw and cap and warps and 'possiblemaximumnumberofblocks' in tail and 'maxnreg' not in s and not re.search(r'n_regs=\d|size_smem=\d',s):
+            w,b,t=int(warps[1]),int(cap[1]),int(nw[1])
+            if min(w,b,t)>0 and t<=w:
+                lim=min(w//t,b)
+                return match(lim,opts,f'只求给定硬件约束的理论上限。每个 program 使用 {t} 个 warp，最多 min(⌊{w}/{t}⌋,{b})={lim} 块/SM。实际驻留还可能受寄存器和共享内存限制。')
+
 def check(q):
     if not re.match(r'^\s*[【\[]?单选',q) or re.search(r'[⁰¹²³⁴⁵⁶⁷⁸⁹₀-₉]',q):return
     parsed=split_options(re.sub(r'(?i)(\n[B-E][.)、]\s*)none of (?:the )?above\s*$',r'\1Neither',q))
@@ -264,7 +291,7 @@ def check(q):
     if re.search(r'不正确|错误|不成立|不符合|例外|无关|except|incorrect|which.*\bnot\b|which.*false',stem,re.I):return
     s=re.sub(r'\s+','',stem.lower().replace('×','x').replace('−','-'))
     s=re.sub(r'(?<=\d),(?=\d{3}(?!\d))','',s) if '{' not in s else s
-    for fn in (picture,resources,vector,reduction,one_dim,convolution,matmul):
+    for fn in (picture,resources,vector,reduction,one_dim,convolution,matmul,triton):
         try:
             result=fn(s,opts)
         except (ValueError,ArithmeticError,RecursionError):

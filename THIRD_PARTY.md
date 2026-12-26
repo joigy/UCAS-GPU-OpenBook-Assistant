@@ -10,7 +10,7 @@
 
 原作为 [NVIDIA 与贡献者的 Accelerated Computing Hub · CUDA C++ 教程](https://github.com/NVIDIA/accelerated-computing-hub/tree/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857/tutorials/cuda-cpp)。本项目依据 2026-12-10 版本中的 19 个公开练习编写中文情境、设问、选项及解析，改变了部分参数、表述与题型。保留原资料的署名与版本链接。项目未转载完整的教学 notebook、示范程序或闭卷认证考试资料。
 
-- `banks/nvidia.json` 和 `banks/reference.json` 中 `vendor` 为 NVIDIA 的改编教学内容，含其导出网页中的相应文字部分，按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 发布。须署名，限非商业使用，改编后以相同许可分享。详见[许可全文](banks/licenses/NVIDIA-LICENSE.txt)与[上游仓库许可](https://github.com/NVIDIA/accelerated-computing-hub/tree/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857)。
+- `banks/nvidia.json` 和 `banks/reference.json`、`banks/transfer.json` 中 `vendor` 为 NVIDIA 的改编教学内容，含其导出网页中的相应文字部分，按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 发布。须署名，限非商业使用，改编后以相同许可分享。详见[许可全文](banks/licenses/NVIDIA-LICENSE.txt)与[上游仓库许可](https://github.com/NVIDIA/accelerated-computing-hub/tree/bb3d1dbc6bda28922afe3a4dfe56b75b23df7857)。
 - 项目源程序可依 MIT 复用。如需另行商用，须排除上述受限教学内容，或单独取得有关授权。MIT 不会改变第三方许可。
 - 每题和每条技术资料通过 `sources` 关联 [版本清单](banks/sources.json)。清单包含原始链接、仓库提交、文件标识、版本日期和核对日期。网页只有点击来源时才打开外站。
 

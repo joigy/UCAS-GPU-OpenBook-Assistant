@@ -1,0 +1,509 @@
+[
+  {
+    "id": "TR01",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "Tiling 传递",
+    "sources": [
+      "asc-tiling",
+      "asc-kernel"
+    ],
+    "query": "【多选】AddCustom 使用运行时下发的 Tiling 数据和键值选择实现。哪些改动会使 Host 与 Kernel 之间的约定失效？\nA. Host 只下发键 2，Kernel 只有键 1 分支且没有默认路径\nB. Host 根据输入规模计算总长度并写入双方约定的字段\nC. 两端使用相同字段布局并按约定取出数据\nD. Host 改变字段布局而 Kernel 继续按旧结构解释同一段内存",
+    "answer": "AD",
+    "explanation": "字段布局和分支键都是接口约定。前者不一致会导致字段解释错误，后者不匹配可能使计算分支未执行。"
+  },
+  {
+    "id": "TR02",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "性能时间线",
+    "sources": [
+      "02.02.02",
+      "02.02.03"
+    ],
+    "query": "【单选】同一时刻开始的 GPU 更新耗时 9 ms，CPU 写入上一轮独立快照耗时 6 ms。忽略提交和同步开销，允许完全重叠。两项工作都完成的最早时刻距离开始多久？\nA. 15 ms\nB. 6 ms\nC. 9 ms\nD. 3 ms",
+    "answer": "C",
+    "explanation": "两条独立工作同时开始时，完成时间由较慢的 GPU 更新决定，即 max(9,6) ms。"
+  },
+  {
+    "id": "TR03",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "跨轮流水",
+    "sources": [
+      "02.02.02",
+      "02.03.02"
+    ],
+    "query": "【单选】第 k 轮快照已经复制到主机缓冲 A。主机正写 A 到磁盘，第 k+1 轮结果已经在 GPU 就绪，另有空闲锁页缓冲 B。保留重叠机会且不会破坏正在写入的快照，应怎样做？\nA. 将新结果立即写进 A 的同一地址范围\nB. 将新结果复制到 B，在复制完成后才消费 B\nC. 在 A 写完前先释放 A，再用原地址接收新结果\nD. 先开始写 B 到磁盘，再发起将结果复制到 B 的操作",
+    "answer": "B",
+    "explanation": "不同轮次使用独立缓冲。下一笔复制不能覆盖正在被磁盘操作读取的 A，B 也须等其复制完成后再读。"
+  },
+  {
+    "id": "TR04",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "全局操作次数",
+    "sources": [
+      "03.05.02"
+    ],
+    "query": "【单选】以 48 块计算直方图，每块处理 512 个样本，固定 32 个桶。若每块对每个全局桶只合并一次（包括零值），相对逐样本一次全局原子加，合并后全局原子加次数为原来的多少？\nA. 1/48\nB. 1/512\nC. 1/16\nD. 1/32",
+    "answer": "C",
+    "explanation": "原来是 48×512 次，合并后为 48×32 次。比值为 32/512=1/16。"
+  },
+  {
+    "id": "TR05",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "二维邻域",
+    "sources": [
+      "01.04.02"
+    ],
+    "query": "【单选】一个按行连续的 5×9 网格以 0 为起始下标。线性位置 26 对应哪个坐标？对该点执行未加边界保护的上下左右四邻域更新是否安全？\nA. 行 2、列 8，不安全\nB. 行 8、列 2，不安全\nC. 行 2、列 8，安全\nD. 行 3、列 1，安全",
+    "answer": "A",
+    "explanation": "26=2×9+8。列 8 为最右列，右邻居不属于该行。"
+  },
+  {
+    "id": "TR06",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "镜像行",
+    "sources": [
+      "03.02.02"
+    ],
+    "query": "【单选】高度 H=10 的矩阵以 0 为行起点。若每对上下镜像行仅比较一次，行 2 的伙伴、需要比较的总行对数分别为多少？\nA. 7 和 10\nB. 7 和 5\nC. 8 和 10\nD. 8 和 5",
+    "answer": "B",
+    "explanation": "镜像行号为 H−1−2=7。偶数高度共有 H/2=5 对。"
+  },
+  {
+    "id": "TR07",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "本地内存预算",
+    "sources": [
+      "asc-resapi"
+    ],
+    "query": "【单选】调用 pipe.InitBuffer(x,2,1536)、pipe.InitBuffer(y,2,1536)，另外给一个 TBuf 分配 2048 字节。忽略额外开销，三个对象共申请多大容量？\nA. 8 KiB\nB. 6 KiB\nC. 10 KiB\nD. 5 KiB",
+    "answer": "A",
+    "explanation": "两个队列各有 2×1536 字节，另有 2048 字节，合计 8192 字节。"
+  },
+  {
+    "id": "TR08",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "DataCopy 计量",
+    "sources": [
+      "asc-plug",
+      "asc-add"
+    ],
+    "query": "【单选】In the typed contiguous Ascend C overload DataCopy(dst, src, count), each element is int32_t. To copy exactly 1024 bytes of element data, which count is appropriate?\nA. 512\nB. 256\nC. 1024\nD. 4096",
+    "answer": "B",
+    "explanation": "此处重载以元素为单位，一个 int32_t 占 4 字节。1024/4=256。其他带结构参数的重载需另核对。"
+  },
+  {
+    "id": "TR09",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "平均值的结合性",
+    "sources": [
+      "01.05.03"
+    ],
+    "query": "【单选】把同一批数据切成两段，段长分别为 2 和 6，段均值分别为 8 和 4。如何求全部数据的算术平均值？\nA. (2×8+6×4)/8，结果为 5\nB. (6×8+2×4)/8，结果为 7\nC. (8+4)/8，结果为 1.5\nD. (8+4)/2，结果为 6",
+    "answer": "A",
+    "explanation": "按每段包含的样本数加权。总和 16+24=40，样本总数为 8。"
+  },
+  {
+    "id": "TR10",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "有效访存流量",
+    "sources": [
+      "camp-operator_camp_README.md"
+    ],
+    "query": "【单选】在一项与 CANN 算子营类似的逐元素加法实验中，输入 x、y 和输出 z 均为形状 [64,512] 的 FP16 张量。x、y 各读一遍，z 写一遍，忽略内核开销和对齐。有效流量是多少 KiB？\nA. 64 KiB\nB. 384 KiB\nC. 192 KiB\nD. 128 KiB",
+    "answer": "C",
+    "explanation": "每个张量有 32768 个元素，每个 2 字节，大小 64 KiB。两读一写共 192 KiB。"
+  },
+  {
+    "id": "TR11",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "DVPP 侧数据方向",
+    "sources": [
+      "acl-course-5",
+      "acl-course-4"
+    ],
+    "query": "【单选】同一台昇腾设备有普通 Device 缓冲和一块 acldvppMalloc 分配的设备缓冲。把合规的有效数据从前者拷到后者，且未经过主机暂存，方向应使用哪一项？\nA. ACL_MEMCPY_DEVICE_TO_HOST\nB. ACL_MEMCPY_DEVICE_TO_DEVICE\nC. ACL_MEMCPY_HOST_TO_DEVICE\nD. ACL_MEMCPY_HOST_TO_HOST",
+    "answer": "B",
+    "explanation": "专用分配接口确保 DVPP 所需的内存条件。复制的两端仍然都属于设备侧。"
+  },
+  {
+    "id": "TR12",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "计数初始化",
+    "sources": [
+      "03.04.02",
+      "03.05.02"
+    ],
+    "query": "【多选】一个块有 256 个线程，要清零共享内存的 64 个桶，再由全部线程原子累加。以下哪些做法合理？\nA. 可令前 64 个线程各清零一桶，然后整块到达屏障\nB. 必须保证初始化先于任何可能访问同一桶的更新\nC. 局部结果被其他线程合并前应确保块内更新完成\nD. 让前 64 个线程在清零分支内调用一次 __syncthreads() 即可完成全块同步",
+    "answer": "ABC",
+    "explanation": "不同线程协作初始化和计算时，依赖跨越线程，需要全块一致到达的同步点。"
+  },
+  {
+    "id": "TR13",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "流间同步",
+    "sources": [
+      "acl-course-1",
+      "asc-async"
+    ],
+    "query": "【单选】同一 AscendCL Context 中有独立的两条流 a 和 b。Host 在 a 提交从设备到主机的异步复制。只调用 aclrtSynchronizeStream(b) 成功后，关于目标数据就绪，哪句正确？\nA. 还需确认 a 中这笔复制完成，等待无关的 b 不提供该保证\nB. 因为两条流属于同一 Context，复制一定完成\nC. 异步复制只要提交成功就能放心读所有目标字节\nD. 等待 b 会隐式把 a 的任务搬到 b 上",
+    "answer": "A",
+    "explanation": "等待范围取决于流和已经建立的依赖。这里没有把 a 的复制纳入 b 的依赖。"
+  },
+  {
+    "id": "TR14",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "CUB 参数",
+    "sources": [
+      "03.06.02"
+    ],
+    "query": "【多选】在 cub::BlockHistogram<unsigned,128,4,16> 的一维线程块调用中，所有样本桶号均有效。哪些描述正确？\nA. 每块汇总 512 个输入样本\nB. 每个线程贡献 16 个输入样本\nC. 每块的直方图必须有 512 个不同桶\nD. 有效桶号为 0 到 15",
+    "answer": "AD",
+    "explanation": "每块样本为 128×4 个，桶数独立设置为 16。输入值需落在桶编号范围内。"
+  },
+  {
+    "id": "TR15",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "直方图守恒",
+    "sources": [
+      "03.06.02",
+      "03.05.02"
+    ],
+    "query": "【单选】一个线程块用块级直方图原语统计 128 个线程各提供的 3 个样本。所有样本合法且每个只计一次，无溢出。若最终只看到四个桶的值为 80、120、100、x 且其他桶全为零，x 应为多少？\nA. 74\nB. 84\nC. 64\nD. 212",
+    "answer": "B",
+    "explanation": "总数为 128×3=384，已知三桶共 300，所以缺少的计数是 84。"
+  },
+  {
+    "id": "TR16",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "多输出推理",
+    "sources": [
+      "acl-course-4"
+    ],
+    "query": "【单选】一个静态 OM 模型有两个输出，所需缓冲大小分别为 1024、2048 字节。要分别提供足够容量，按恰好满足需求且不计额外对齐计算，输出数据区总计多少字节？\nA. 2048\nB. 3072\nC. 4096\nD. 1024",
+    "answer": "B",
+    "explanation": "两个输出各有数据区，容量相加为 1024+2048=3072 字节，未计描述对象等额外开销。"
+  },
+  {
+    "id": "TR17",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "原子操作序列",
+    "sources": [
+      "03.03.02"
+    ],
+    "query": "【单选】同一位置的整数初值为 10。三个并发调用均为 fetch_add(2)，使用覆盖全部竞争者的原子作用域，且无其他写入。按数值排序后，三个返回值是什么？\nA. 10、10、10\nB. 10、11、12\nC. 12、14、16\nD. 10、12、14",
+    "answer": "D",
+    "explanation": "每次原子加返回更新前的旧值。先后次序未指定，但旧值集合确定，最终值为 16。"
+  },
+  {
+    "id": "TR18",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "算子性能复核",
+    "sources": [
+      "camp-training_camp_task_3.md",
+      "asc-note",
+      "asc-launch"
+    ],
+    "query": "【多选】一个 Ascend C 算子已通过 CPU 调试，准备判断搬运和计算是否重叠。哪些证据或步骤适合用来验证？\nA. 在目标 NPU 上做实机运行和结果校验\nB. 用 msprof 采集相关的算子与流水指标\nC. 对比同一输入规模、可比环境下优化前后的耗时\nD. 直接将 CPU 模拟耗时视作 NPU 内核耗时",
+    "answer": "ABC",
+    "explanation": "CPU 调试能检查部分功能。硬件并行与访存时序应看设备实测，并控制对照条件。"
+  },
+  {
+    "id": "TR19",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "连续分块",
+    "sources": [
+      "asc-add",
+      "asc-plug"
+    ],
+    "query": "【单选】Ascend C 核函数处理 12288 个元素，由 6 个逻辑块平均分配连续区间。各块编号从 0 开始，GetBlockIdx() 返回 4 时，该块的首元素下标和最后一个元素下标是什么？\nA. 8192、10240\nB. 4096、6143\nC. 6144、8191\nD. 8192、10239",
+    "answer": "D",
+    "explanation": "每块长度为 2048。第 4 号块起点为 4×2048，闭区间终点为 5×2048−1。"
+  },
+  {
+    "id": "TR20",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "分片与每轮局部缓冲",
+    "sources": [
+      "asc-plug",
+      "asc-resapi"
+    ],
+    "query": "【多选】按示例约定，每核 blockLength=4096，tileNum=8，BUFFER_NUM=2，每轮连续处理 blockLength/tileNum/BUFFER_NUM 个 half。哪些计算正确？\nA. 每轮 256 个元素\nB. 循环共 16 轮\nC. 每个输入队列的单个缓冲块至少容纳 512 字节的有效数据\nD. 两个输入队列每个都分配两个块，只需合计 1024 字节有效容量",
+    "answer": "ABC",
+    "explanation": "每轮 4096/8/2=256 个 half，即 512 字节。2 个输入队列×2 块×512 字节为 2048 字节。"
+  },
+  {
+    "id": "TR21",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "转换命令定位",
+    "sources": [
+      "acl-course-3",
+      "camp-application-camp_README.md"
+    ],
+    "query": "【单选】ATC 转换一份 ONNX 模型后发现目标芯片配置不对。保持输入形状、网络格式和输出文件前缀不变，应重点检查哪个转换选项？\nA. --soc_version\nB. --output\nC. --input_shape\nD. --framework",
+    "answer": "A",
+    "explanation": "--soc_version 负责指定目标芯片。其余三个参数分别用于输入形状、模型框架和输出前缀。"
+  },
+  {
+    "id": "TR22",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "NVTX 轨迹分析",
+    "sources": [
+      "02.02.03",
+      "02.02.04"
+    ],
+    "query": "【多选】A host NVTX scoped_range around a CUDA launch closes before the GPU kernel finishes. Which observations are consistent with this timeline?\nA. The CPU scope can end without a device-wide barrier\nB. Closing the range implicitly cancels the remaining kernel work\nC. GPU execution duration should be checked on the GPU timeline\nD. The host may have queued the kernel asynchronously",
+    "answer": "ACD",
+    "explanation": "NVTX 作用域描述主机标记范围。标记结束不会等待或取消异步 GPU 工作，设备实际时间应从 GPU 轨迹核对。"
+  },
+  {
+    "id": "TR23",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "资源回收",
+    "sources": [
+      "acl-course-1",
+      "acl-course-4",
+      "asc-launch"
+    ],
+    "query": "【多选】AscendCL 程序显式创建了流和上下文，用 aclrtMallocHost 和 aclrtMalloc 分别取得主机和设备缓冲。全部任务已完成。以下哪些释放方式正确？\nA. 先终结整个运行库，再销毁它所管理的各流\nB. 销毁任意一个流会自动替代对全部独立缓冲的释放\nC. 对 aclrtMallocHost 的结果使用 aclrtFreeHost\nD. 对 aclrtMalloc 的结果使用 aclrtFree",
+    "answer": "CD",
+    "explanation": "分配器与释放接口要配对。独立分配的资源仍要有明确的回收路径，最后再结束运行库。"
+  },
+  {
+    "id": "TR24",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "队列与数据所有权",
+    "sources": [
+      "asc-add",
+      "asc-kernel",
+      "asc-plug"
+    ],
+    "query": "【多选】对于典型 Ascend C 的输入队列，以下哪些操作会破坏正常的分片生存期？\nA. 输入计算使用完毕后再把张量归还给队列\nB. 生产者在把输入填完前就将其 EnQue 给消费者，并让消费者立即读该片\nC. 消费者 DeQue 后先 FreeTensor 再使用该张量进行实际计算\nD. 生产者先取得空闲张量，再搬运本片输入，最后入队",
+    "answer": "BC",
+    "explanation": "题目要求找出错误操作。队列中数据要准备好才能交给消费者，存储被释放后不能继续按原所有权使用。"
+  },
+  {
+    "id": "TR25",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "异步复制长度",
+    "sources": [
+      "02.03.02",
+      "02.04.02"
+    ],
+    "query": "【多选】将连续 640 个 double 从设备异步拷贝到锁页主机缓冲，sizeof(double)=8。哪些条件或参数正确？\nA. 复制长度为 5120 字节\nB. 传输方向为 cudaMemcpyDeviceToHost\nC. cudaMemcpyAsync 的第一个指针参数应当填设备端源地址\nD. 只要是锁页内存，cudaMemcpyAsync 返回时所有数据必然都已到达主机",
+    "answer": "AB",
+    "explanation": "长度为 640×8 字节。锁页有利于异步传输，但数据消费仍需满足同步依赖。目标指针在前。"
+  },
+  {
+    "id": "TR26",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "跨空间排序",
+    "sources": [
+      "01.02.04",
+      "01.06.02"
+    ],
+    "query": "【单选】A CUDA program holds nine temperatures in a device_vector. It calls thrust::sort with the device policy and then copies only the median to the host. Which zero-based element must it fetch?\nA. 5\nB. 8\nC. 3\nD. 4",
+    "answer": "D",
+    "explanation": "9 项排序后，中位元素位于 (9−1)/2=4。下标从 0 开始。"
+  },
+  {
+    "id": "TR27",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "流间依赖",
+    "sources": [
+      "02.03.02"
+    ],
+    "query": "【单选】计算流 s0 写入设备数组，复制流 s1 需在写完后读取它。两条都是彼此独立的非默认流，主机希望尽量避免等待。怎样在设备侧表达依赖？\nA. 只把主机端目标换成锁页缓冲\nB. 先往 s1 提交复制，再在 s1 尾部等待 s0 的事件\nC. 只保证两个主机 API 的调用先后次序\nD. 在 s0 记录完成事件，让 s1 等该事件后再发起复制",
+    "answer": "D",
+    "explanation": "生产者工作之后记录事件，消费者在首次使用数据之前等待该事件。仅有主机提交顺序不能保证两个流上的完成次序。"
+  },
+  {
+    "id": "TR28",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "原子热点",
+    "sources": [
+      "03.03.02",
+      "03.05.02"
+    ],
+    "query": "【多选】GPU 统计极度偏斜的直方图，绝大多数输入都落入桶 0。把逐样本全局原子更新改为块内先累计，再合并。以下哪些结论稳妥？\nA. 用了共享内存后，块内同一桶的非原子自增就不会丢失更新\nB. 可减少针对全局桶 0 的更新次数\nC. 块内私有桶 0 仍可能被多个线程同时更新\nD. 共享内存开销可能影响同一 SM 的驻留块数",
+    "answer": "BCD",
+    "explanation": "私有化减少全局竞争，但每个块内部仍可存在热点。额外共享内存还需纳入驻留资源约束。"
+  },
+  {
+    "id": "TR29",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "统计量",
+    "sources": [
+      "01.03.02"
+    ],
+    "query": "【单选】传感器读数为 [1,1,5,5]。用变换迭代器产生每项与均值之差的平方，再做求和归约。若报告总体方差，归约结果与最终报告值分别是多少？\nA. 16 和 4\nB. 16 和 16/3\nC. 4 和 1\nD. 8 和 2",
+    "answer": "A",
+    "explanation": "均值为 3，四项平方差均为 4。和是 16，总体方差以 4 为分母。"
+  },
+  {
+    "id": "TR30",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "图优化配置",
+    "sources": [
+      "camp-training_camp_task_1.md",
+      "asc-npu"
+    ],
+    "query": "【单选】训练营的历史 TensorFlow 1.x Session 迁移示例已经构建 ConfigProto 并注册 NpuOptimizer，但最终使用一个未传 config 的普通 Session。要让这份配置用于实际训练，应优先做什么？\nA. 只把配置对象序列化保存到文本文件\nB. 把 NpuOptimizer 改成 cudaStreamSynchronize\nC. 将该 ConfigProto 作为 config 参数传给实际创建的 Session\nD. 把优化器字符串作为推理输出名称交给 ATC",
+    "answer": "C",
+    "explanation": "修改的是特定配置实例。创建会话时需要让该实例生效。这是早期 TF 1.x 路径。"
+  },
+  {
+    "id": "TR31",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "矩阵分块",
+    "sources": [
+      "asc-mm"
+    ],
+    "query": "【单选】将 M×K 的 A 和 K×N 的 B 同时沿 K 均分为两段，分别得到乘积 A₀B₀ 和 A₁B₁。要恢复完整矩阵结果，需要哪种处理？\nA. 只保留任意一份部分积\nB. 沿 N 方向直接拼接两份结果\nC. 沿 M 方向直接拼接两份结果\nD. 对两份 M×N 部分积按元素相加",
+    "answer": "D",
+    "explanation": "K 是归约维，各段对同一输出位置贡献一部分和。分割 N 才对应输出列的切分。"
+  },
+  {
+    "id": "TR32",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "图像步幅",
+    "sources": [
+      "acl-course-5"
+    ],
+    "query": "【单选】题设要求某 DVPP 单通道 8 位图像的宽 stride 为 64 的倍数、高 stride 为 16 的倍数。有效宽 641、高 479。取最小满足要求的跨度，单平面至少占多少字节？\nA. 338624\nB. 307039\nC. 337920\nD. 307200",
+    "answer": "C",
+    "explanation": "宽跨度向上对齐到 704，高跨度到 480。单通道每点 1 字节，所以需要 704×480=337920 字节。"
+  },
+  {
+    "id": "TR33",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "图像预处理组合",
+    "sources": [
+      "acl-course-3",
+      "acl-course-5"
+    ],
+    "query": "【多选】按课程的静态 AIPP 和传统 DVPP 路径处理 JPEG 输入。以下任务分配哪些合理？\nA. 用 JPEGD 解码压缩数据\nB. 调用 JPEGE 将 JPEG 压缩文件还原为像素\nC. 静态 AIPP 的转换期配置可直接替代压缩图像解码\nD. 对解码后的像素用 VPC 缩放到指定尺寸",
+    "answer": "AD",
+    "explanation": "JPEGD 解码，JPEGE 编码，VPC 处理尺寸。固定归一化等可在静态 AIPP 配置里指定。"
+  },
+  {
+    "id": "TR34",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "宿主与设备调度",
+    "sources": [
+      "01.02.02",
+      "01.02.03"
+    ],
+    "query": "【多选】CUDA 后端的程序用 thrust::universal_vector 存放数据。以下哪些改动会影响一次算法调用的执行位置或可执行性？\nA. 把任务放入 GPU 后，调用算法的 main 自动变成设备函数\nB. 若函数对象只能在主机调用，直接交给设备策略可能编译失败\nC. 只要容器可跨端访问，算法就自动同时在两端各跑一遍\nD. 把显式策略从 thrust::host 改成 thrust::device 会改变所请求的执行后端",
+    "answer": "BD",
+    "explanation": "执行策略决定算法使用的后端，函数对象还必须支持所选执行空间。统一可访问的存储不会把 main 移到设备。"
+  },
+  {
+    "id": "TR35",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "目标容量",
+    "sources": [
+      "acl-course-4",
+      "asc-async"
+    ],
+    "query": "【单选】Host 的 192 个 float32 元素需要复制到一个已分配的 2048 字节 Device 缓冲区。按完整目标容量传参，aclrtMemcpy 的 destMax、count 和 kind 依次应为何值？\nA. 768、2048、ACL_MEMCPY_HOST_TO_DEVICE\nB. 2048、192、ACL_MEMCPY_HOST_TO_DEVICE\nC. 2048、768、ACL_MEMCPY_DEVICE_TO_HOST\nD. 2048、768、ACL_MEMCPY_HOST_TO_DEVICE",
+    "answer": "D",
+    "explanation": "目标容量是 2048 字节，本次只复制 192×4=768 字节。方向是主机到设备。"
+  },
+  {
+    "id": "TR36",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "Softmax 切分",
+    "sources": [
+      "camp-operator_camp_README.md"
+    ],
+    "query": "【多选】一个 TIK 实现沿最后一维计算数值稳定的 Softmax。把同一行分成几段时，哪些方法可得到整行的正确结果（忽略舍入误差）？\nA. 每段独立做 Softmax 后把输出原样拼接\nB. 把每段各自减局部最大值得到的指数和直接相加，不做尺度调整\nC. 合并各段最大值后，用统一的行最大值重算各段的指数\nD. 先求整行最大值，再分段求移位后的指数和并合并分母",
+    "answer": "CD",
+    "explanation": "同一行的元素必须使用一致的指数尺度和整行分母。直接拼接局部概率会使每一段的和都为 1。"
+  },
+  {
+    "id": "TR37",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "相邻键归约",
+    "sources": [
+      "01.05.02"
+    ],
+    "query": "【单选】reduce_by_key 对键 [4,4,8,4,4,8,8]、值 [1,2,3,4,5,6,7] 按加法归约。输出值序列是什么？\nA. [12,16]\nB. [3,12,13]\nC. [3,3,9,13]\nD. [3,3,4,5,13]",
+    "answer": "C",
+    "explanation": "相邻同键段依次覆盖 2、1、2、2 个元素。相同键隔开后不会自动合并。"
+  },
+  {
+    "id": "TR38",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "尾部线程",
+    "sources": [
+      "03.02.03"
+    ],
+    "query": "【多选】CUDA 一维检查核每线程检查一列，行宽 4097 列，每块 128 线程。使用最少块数并判界。哪些叙述成立？\nA. 全网格实际启动 4097 个线程\nB. 总共需要 33 块\nC. 最后一块仅 1 个线程处理有效列\nD. 索引为 4097 的线程应跳过访问",
+    "answer": "BCD",
+    "explanation": "4097=32×128+1，网格发射 33×128=4224 个线程。有效下标是 0 至 4096。"
+  },
+  {
+    "id": "TR39",
+    "vendor": "CANN",
+    "origin": "新增迁移题",
+    "topic": "框架适配",
+    "sources": [
+      "asc-pdoc",
+      "asc-plug"
+    ],
+    "query": "【多选】对照 Ascend op-plugin 的自定义扩展示例，哪些做法可让算子兼顾元信息推导和设备执行？\nA. 把框架的当前 NPU 流传入发射路径以保持流内顺序\nB. 为 PrivateUse1 注册实际昇腾设备执行入口\nC. 让 Meta 实现无条件读出真实设备张量数值来完成形状推导\nD. 在 Meta 路径只构造需要的输出形状和数据类型等信息",
+    "answer": "ABD",
+    "explanation": "Meta 侧不依赖真实张量内容，PrivateUse1 实现执行真实计算。当前流用于衔接框架已有的工作顺序。"
+  },
+  {
+    "id": "TR40",
+    "vendor": "NVIDIA",
+    "origin": "新增迁移题",
+    "topic": "快照与缓冲",
+    "sources": [
+      "01.06.02",
+      "02.02.02"
+    ],
+    "query": "【多选】迭代核交替读写两个 device_vector，主机每隔若干轮把当前状态写入文件。哪些做法符合数据生存期和存储位置的要求？\nA. 只在准备保存快照时把目标数据搬到主机缓冲\nB. 仅用 raw_pointer_cast 后，独立显存里的数组就已经复制到主机\nC. 用 swap 交换两个同类型同分配器设备容器的角色\nD. 迭代缓冲只要 swap 一次，当前解就会自动转到 host_vector",
+    "answer": "AC",
+    "explanation": "容器交换与指针转换都不产生主机副本。主机可消费独立、已就绪的快照，与访问其他存储的设备工作重叠。"
+  }
+]
