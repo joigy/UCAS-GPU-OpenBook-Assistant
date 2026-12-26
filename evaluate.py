@@ -28,16 +28,49 @@ def lookup():
             yield dict(id=r['id'],byid=byid,source=not r['supplement'],found=r['id'] in [s['id'] for s in refs],
                        hits=[s['id'] for s in refs],variants=len({s['answer'] for s in refs}))
 
+ANSWER_PARSER_VERSION = 2
+# 与 web/index.html 的 parseReply 保持一致；两端共用 tests/answer_parser.json。
+_CHOICES = r'[A-E](?:[、,/ \t和及]*[A-E])*'
+_ANSWER_LINE = re.compile(r'(?:最终|正确|参考)?答案(?:为|是)?\s*:\s*(无法确定|' + _CHOICES + r')[。.]?', re.I)
+_LEGACY_LINE = re.compile(r'(?:\((' + _CHOICES + r')\)|(' + _CHOICES + r'))[。.]?', re.I)
+
+
+def parse_reply(text):
+    lines = [line.translate(str.maketrans('', '', '*[]\x60#')).strip()
+             for line in unicodedata.normalize('NFKC', text).splitlines()]
+    seen = []
+
+    def add(value):
+        current = (''.join(sorted(set(re.findall('[A-E]', value.upper()))))
+                   if value != '无法确定' else value)
+        if not seen or seen[-1] != current:
+            seen.append(current)
+
+    for line in lines:
+        match = _ANSWER_LINE.fullmatch(line)
+        if match:
+            add(match[1])
+    # 兼容旧版本裸选项输出：只有首个非空行整个为选项时才作为后备。
+    if not seen:
+        first = next((line for line in lines if line), '')
+        match = _LEGACY_LINE.fullmatch(first)
+        if match:
+            add(match[1] or match[2])
+
+    final = seen[-1] if seen else ''
+    return dict(prediction=final if final != '无法确定' else '',
+                answer_status='abstained' if final == '无法确定' else ('parsed' if final else 'unparseable'),
+                answer_history=seen, truncated='已达到输出上限' in text)
+
+
 def choice(text):
-    s=unicodedata.normalize("NFKC",text).translate(str.maketrans("","","*[]`#")).strip()
-    finals=re.split(r'(?:最终|正确|参考)?答案(?:为|是)?\s*[:：]\s*',s)
-    if len(finals)>1: s=finals[-1].strip()
-    m=re.match(r'^(?:(?:参考|正确)?答案(?:为|是)?\s*[:：]?\s*)?[(]?([A-E](?:[、,，/ \t和及]*[A-E])*)(?![a-zA-Z])',s,re.I)
-    return ''.join(sorted(set(re.findall('[A-E]',m[1].upper())))) if m else ''
+    return parse_reply(text)['prediction']
+
 
 def solve(row):
     start=time.monotonic()
     reply,refs,route='','',''
+    failed=False
     try:
         for ev in engine.ask(row['query'],'study'):
             if ev['type']=='sources':
@@ -46,12 +79,16 @@ def solve(row):
                 route=ev['route']
             elif ev['type']=='delta': reply+=ev['text']
             elif ev['type']=='error': raise RuntimeError(ev['text'])
-        pred=choice(reply)
     except Exception as exc:
         reply+='\nERROR '+str(exc)
+        failed=True
+    parsed=parse_reply(reply)
+    pred=parsed.pop('prediction')
+    if failed:
         pred=''
+        parsed['answer_status']='execution_error'
     return dict(id=row['id'],expected=row['answer'],prediction=pred,correct=pred==''.join(sorted(row['answer'])),
-                reply=reply,sources=refs,route=route,sec=round(time.monotonic()-start,2),model=engine.MODEL,
+                reply=reply,answer_parser_version=ANSWER_PARSER_VERSION,**parsed,sources=refs,route=route,sec=round(time.monotonic()-start,2),model=engine.MODEL,
                 query_hash=hashlib.sha256(row['query'].encode()).hexdigest(),kind='多选' if '【多选】' in row['query'] else '单选')
 
 def run(suite,tag):
@@ -67,6 +104,8 @@ def run(suite,tag):
     if not engine.status()['ready']: raise RuntimeError("本机模型不可用")
     test=list(past()) if suite=='past' else json.loads((HOME/'tests'/f'{suite}.json').read_text())
     data=[json.loads(s) for s in file.read_text().splitlines()] if file.exists() else []
+    if any(r.get('answer_parser_version')!=ANSWER_PARSER_VERSION for r in data):
+        raise RuntimeError('答案解析版本已变更，请另选 --tag，保留历史报告')
     for r,t in zip(data,test):
         assert (r['model'],r['id'],r['query_hash'],r['expected'])==(engine.MODEL,t['id'],hashlib.sha256(t['query'].encode()).hexdigest(),t['answer'])
     with file.open('a') as f:
