@@ -1,0 +1,188 @@
+[
+  {
+    "id": "explanation_marker",
+    "reply": "答案：A\n选项 B 是常见的错误答案：B 忽略了边界。",
+    "expected": {
+      "prediction": "A",
+      "answer_status": "parsed",
+      "answer_history": [
+        "A"
+      ],
+      "truncated": false
+    }
+  },
+  {
+    "id": "explicit_revision",
+    "reply": "答案：A\n解释。\n最终答案：C",
+    "expected": {
+      "prediction": "C",
+      "answer_status": "parsed",
+      "answer_history": [
+        "A",
+        "C"
+      ],
+      "truncated": false
+    }
+  },
+  {
+    "id": "fullwidth_equivalent",
+    "reply": "**答案：Ａ、Ｂ**\n最终答案：B,A。",
+    "expected": {
+      "prediction": "AB",
+      "answer_status": "parsed",
+      "answer_history": [
+        "AB"
+      ],
+      "truncated": false
+    }
+  },
+  {
+    "id": "abstention",
+    "reply": "答案：A\n参考答案：无法确定",
+    "expected": {
+      "prediction": "",
+      "answer_status": "abstained",
+      "answer_history": [
+        "A",
+        "无法确定"
+      ],
+      "truncated": false
+    }
+  },
+  {
+    "id": "truncated",
+    "reply": "答案：ＡＢ\n（已达到输出上限，可缩小问题后重试。）",
+    "expected": {
+      "prediction": "AB",
+      "answer_status": "parsed",
+      "answer_history": [
+        "AB"
+      ],
+      "truncated": true
+    }
+  },
+  {
+    "id": "truncated_missing",
+    "reply": "推导不完整（已达到输出上限，可缩小问题后重试。）",
+    "expected": {
+      "prediction": "",
+      "answer_status": "unparseable",
+      "answer_history": [],
+      "truncated": true
+    }
+  },
+  {
+    "id": "inline_only",
+    "reply": "选项 B 是常见的错误答案：B 忽略了边界。",
+    "expected": {
+      "prediction": "",
+      "answer_status": "unparseable",
+      "answer_history": [],
+      "truncated": false
+    }
+  },
+  {
+    "id": "legacy",
+    "reply": "  （Ｂ、Ａ）\n解释。",
+    "expected": {
+      "prediction": "AB",
+      "answer_status": "parsed",
+      "answer_history": [
+        "AB"
+      ],
+      "truncated": false
+    }
+  },
+  {
+    "id": "legacy_first_only",
+    "reply": "解释\nA",
+    "expected": {
+      "prediction": "",
+      "answer_status": "unparseable",
+      "answer_history": [],
+      "truncated": false
+    }
+  },
+  {
+    "id": "legacy_superseded",
+    "reply": "A\n最终答案：C",
+    "expected": {
+      "prediction": "C",
+      "answer_status": "parsed",
+      "answer_history": [
+        "C"
+      ],
+      "truncated": false
+    }
+  },
+  {
+    "id": "invalid",
+    "reply": "答案：ABCDEasdf\n答案：F",
+    "expected": {
+      "prediction": "",
+      "answer_status": "unparseable",
+      "answer_history": [],
+      "truncated": false
+    }
+  },
+  {
+    "id": "standalone_blank",
+    "reply": "  \n**答案：c、a、a**\r\n参考答案为：A 和 C",
+    "expected": {
+      "prediction": "AC",
+      "answer_status": "parsed",
+      "answer_history": [
+        "AC"
+      ],
+      "truncated": false
+    }
+  },
+  {
+    "id": "multiple_changes",
+    "reply": "答案：A\n答案：A\n答案：B\n答案：A",
+    "expected": {
+      "prediction": "A",
+      "answer_status": "parsed",
+      "answer_history": [
+        "A",
+        "B",
+        "A"
+      ],
+      "truncated": false
+    }
+  },
+  {
+    "id": "only_abstain",
+    "reply": "答案：无法确定。",
+    "expected": {
+      "prediction": "",
+      "answer_status": "abstained",
+      "answer_history": [
+        "无法确定"
+      ],
+      "truncated": false
+    }
+  },
+  {
+    "id": "no_answer",
+    "reply": "选项 A、B 各有理由。",
+    "expected": {
+      "prediction": "",
+      "answer_status": "unparseable",
+      "answer_history": [],
+      "truncated": false
+    }
+  },
+  {
+    "id": "false_final_marker",
+    "reply": "答案：D\n最终答案：C 因为理由不足。",
+    "expected": {
+      "prediction": "D",
+      "answer_status": "parsed",
+      "answer_history": [
+        "D"
+      ],
+      "truncated": false
+    }
+  }
+]
