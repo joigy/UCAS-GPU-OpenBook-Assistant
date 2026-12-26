@@ -400,20 +400,37 @@ function progress(text) {
   const label = route.replace('原卷匹配','本机题库匹配').replace('课件','课程');
   $('state').textContent = [modes[mode][0], label, text].filter(Boolean).join(' · ');
 }
-// 只检查模型明确标出的独立答案行，保留全部原文，不代替用户做判断。
-function replyNotice(text) {
+// 与 evaluate.py parse_reply 保持一致；两端共用 tests/answer_parser.json。
+function parseReply(text) {
   const seen = [];
-  for (const line of text.normalize('NFKC').split(/\r?\n/)) {
-    const value = line.replace(/[*#\x60\[\]]/g,'').trim();
-    const match = value.match(/^(?:最终|正确|参考)?答案(?:为|是)?\s*:\s*(无法确定|[A-E](?:[、,\/ \t和及]*[A-E])*)[。.]?$/i);
-    if (!match) continue;
-    const letters = match[1].toUpperCase().match(/[A-E]/g);
+  const lines = text.normalize('NFKC').split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/)
+      .map(line => line.replace(/[*#\x60\[\]]/g,'').trim());
+  const choices = '[A-E](?:[、,/ \\t和及]*[A-E])*';
+  const explicit = new RegExp('^(?:最终|正确|参考)?答案(?:为|是)?\\s*:\\s*(无法确定|' + choices + ')[。.]?$', 'i');
+  const legacy = new RegExp('^(?:\\((' + choices + ')\\)|(' + choices + '))[。.]?$', 'i');
+  function add(value) {
+    const letters = value.toUpperCase().match(/[A-E]/g);
     const current = letters ? [...new Set(letters)].sort().join('') : '无法确定';
-    if (current!==seen.at(-1)) seen.push(current);
+    if (current !== seen.at(-1)) seen.push(current);
   }
-  const warnings=[];
-  if (seen.length>1) warnings.push('模型更改了答案（'+seen.join(' → ')+'）。请核对题面和推导。');
-  if (text.includes('已达到输出上限')) warnings.push('回复被截断，选项或解释可能不完整。');
+  for (const line of lines) {
+    const match = line.match(explicit);
+    if (match) add(match[1]);
+  }
+  if (!seen.length) {
+    const match = (lines.find(line => line) || '').match(legacy);
+    if (match) add(match[1] || match[2]);
+  }
+  const final = seen.at(-1) || '';
+  return {prediction: final === '无法确定' ? '' : final,
+          answer_status: final === '无法确定' ? 'abstained' : (final ? 'parsed' : 'unparseable'),
+          answer_history: seen, truncated: text.includes('已达到输出上限')};
+}
+function replyNotice(text) {
+  const parsed = parseReply(text);
+  const warnings = [];
+  if (parsed.answer_history.length > 1) warnings.push('模型更改了答案（'+parsed.answer_history.join(' → ')+'）。请核对题面和推导。');
+  if (parsed.truncated) warnings.push('回复被截断，选项或解释可能不完整。');
   return warnings.join(' ');
 }
 function resetResults() {
